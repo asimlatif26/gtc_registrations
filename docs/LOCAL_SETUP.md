@@ -82,6 +82,11 @@ With the API and portal running:
 Daily digest to focal persons with students waiting (safe to re-run; sends once per Pakistan day):
 `uv run python -m app.scripts.send_pending_digest`. On the server this becomes a 09:00 PKT cron job.
 
+### Cards and printing
+Card rendering needs Google Chrome or Chromium (autodetected; set `CHROME_PATH` otherwise). Load the event logos once:
+`uv run python -m app.scripts.load_event_logos --dir /folder/with/cda.png,hec.svg,qau.png`. Then, signed in as a focal
+person, open an approved student to see the card, or **Print cards** for A4/PVC/PNG files.
+
 ### Ports already taken?
 Put overrides in `infra/.env` (git-ignored), e.g. `GTC_PG_PORT=5433`, then point `DATABASE_URL` / `TEST_DATABASE_URL`
 in `apps/api/.env` and your shell at that port. For the API on another port: `uvicorn ... --port 8001` and

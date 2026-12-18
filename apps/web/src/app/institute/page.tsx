@@ -98,6 +98,9 @@ function Dashboard() {
           </div>
         </div>
         <nav className="flex flex-wrap items-center gap-2 text-sm">
+          <Link className="rounded border bg-green-800 px-3 py-2 text-white hover:bg-green-900" href="/institute/print">
+            Print cards
+          </Link>
           <Link className="rounded border px-3 py-2 hover:bg-neutral-50" href="/institute/poster">
             Poster
           </Link>
@@ -411,6 +414,7 @@ function DetailPanel({
         <span className="text-xs text-neutral-500">Check the name, photo and enrollment number match. Click to enlarge.</span>
       </div>
 
+      {d.status === "approved" && <CardPreview id={id} />}
       <ErrorBox message={error} />
       {mode ? (
         <form
@@ -468,5 +472,37 @@ function DetailPanel({
         <p className="text-xs text-amber-800">All seats are used. Waitlist the student, or ask the organizers for more seats.</p>
       )}
     </aside>
+  );
+}
+
+function CardPreview({ id }: { id: string }) {
+  const [urls, setUrls] = useState<{ front: string; back: string } | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  useEffect(() => {
+    const made: string[] = [];
+    Promise.all([imageUrl(`/focal/registrations/${id}/card/front.png`, auth), imageUrl(`/focal/registrations/${id}/card/back.png`, auth)])
+      .then(([front, back]) => {
+        made.push(front, back);
+        setUrls({ front, back });
+      })
+      .catch(() => setFailed("The card preview could not be made. Check the name length and photo."));
+    return () => made.forEach((u) => URL.revokeObjectURL(u));
+  }, [id]);
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-sm font-medium">Card</span>
+      {failed ? (
+        <span className="text-sm text-red-700">{failed}</span>
+      ) : urls ? (
+        <div className="grid grid-cols-2 gap-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={urls.front} alt="Card front" className="w-full rounded border" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={urls.back} alt="Card back" className="w-full rounded border" />
+        </div>
+      ) : (
+        <span className="text-sm text-neutral-500">Preparing preview…</span>
+      )}
+    </div>
   );
 }

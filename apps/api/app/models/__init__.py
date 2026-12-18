@@ -2,6 +2,7 @@
 
 from app.models.audit import AuditLog
 from app.models.base import Base
+from app.models.card import Card, PrintJob
 from app.models.event import Category, Event
 from app.models.institute import (
     EventInstitute,
@@ -27,6 +28,7 @@ from app.models.staff import StaffRole, StaffSession, StaffUser
 __all__ = [
     "ApprovalRoute",
     "AuditLog",
+    "Card",
     "Base",
     "Category",
     "Document",
@@ -42,6 +44,7 @@ __all__ = [
     "Otp",
     "Person",
     "Photo",
+    "PrintJob",
     "Registration",
     "RegistrationSource",
     "RegistrationStatus",

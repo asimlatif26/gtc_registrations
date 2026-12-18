@@ -62,7 +62,7 @@ def my_event_institute(db: Session, user: StaffUser, lock: bool = False) -> Even
     return ei
 
 
-def _my_registration(db: Session, ei: EventInstitute, reg_id: uuid.UUID, lock: bool = False) -> Registration:
+def my_registration(db: Session, ei: EventInstitute, reg_id: uuid.UUID, lock: bool = False) -> Registration:
     q = select(Registration).where(Registration.id == reg_id, Registration.event_institute_id == ei.id)
     if lock:
         q = q.with_for_update(of=Registration)
@@ -150,7 +150,7 @@ def list_registrations(db: Session, user: StaffUser, status: RS | None) -> list[
 
 def detail(db: Session, user: StaffUser, reg_id: uuid.UUID, ip=None) -> dict:
     ei = my_event_institute(db, user)
-    reg = _my_registration(db, ei, reg_id)
+    reg = my_registration(db, ei, reg_id)
     person = db.get(Person, reg.person_id)
     out = (
         _row(db, reg)
@@ -169,7 +169,7 @@ def detail(db: Session, user: StaffUser, reg_id: uuid.UUID, ip=None) -> dict:
 
 def student_card_image(db: Session, user: StaffUser, reg_id: uuid.UUID, ip=None) -> tuple[bytes, str]:
     ei = my_event_institute(db, user)
-    reg = _my_registration(db, ei, reg_id)
+    reg = my_registration(db, ei, reg_id)
     doc = db.get(Document, reg.student_card_doc_id) if reg.student_card_doc_id else None
     if not doc:
         raise AppError("NOT_FOUND", "No student ID card uploaded.", 404)
@@ -179,7 +179,7 @@ def student_card_image(db: Session, user: StaffUser, reg_id: uuid.UUID, ip=None)
 
 def photo_image(db: Session, user: StaffUser, reg_id: uuid.UUID, thumb: bool, ip=None) -> bytes:
     ei = my_event_institute(db, user)
-    reg = _my_registration(db, ei, reg_id)
+    reg = my_registration(db, ei, reg_id)
     ph = db.get(Photo, reg.photo_id) if reg.photo_id else None
     if not ph:
         raise AppError("NOT_FOUND", "No photo uploaded.", 404)
@@ -237,7 +237,7 @@ def approve(db: Session, user: StaffUser, reg_id: uuid.UUID) -> Registration:
     ei = my_event_institute(db, user)
     check_approval_open(db, ei)
     ei = seats.lock_event_institute(db, ei.id)  # rule 4: lock first, then count
-    reg = _my_registration(db, ei, reg_id, lock=True)
+    reg = my_registration(db, ei, reg_id, lock=True)
     if reg.status not in REVIEWABLE:
         raise AppError(
             "NOT_EDITABLE", f"Only pending or waitlisted students can be approved ({reg.status.value}).", 409
@@ -276,7 +276,7 @@ def bulk_approve(db: Session, user: StaffUser, ids: list[uuid.UUID]) -> dict:
 def _decide(db: Session, user: StaffUser, reg_id: uuid.UUID, allowed: set[RS]) -> tuple[EventInstitute, Registration]:
     ei = my_event_institute(db, user)
     check_approval_open(db, ei)
-    reg = _my_registration(db, ei, reg_id, lock=True)
+    reg = my_registration(db, ei, reg_id, lock=True)
     if reg.status not in allowed:
         raise AppError("NOT_EDITABLE", f"Not possible while the registration is {reg.status.value}.", 409)
     return ei, reg

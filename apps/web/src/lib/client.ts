@@ -81,3 +81,16 @@ export async function imageUrl(path: string, auth: Auth): Promise<string> {
   if (!res.ok) throw new ApiError(res.status, "NOT_FOUND", "Image not available");
   return URL.createObjectURL(await res.blob());
 }
+
+/** Download an authenticated file (print jobs): fetch as blob, then save via a temporary link. */
+export async function download(path: string, auth: Auth, fallbackName: string): Promise<void> {
+  const res = await fetch(`${API_URL}${path}`, { headers: headers(auth, false) });
+  if (!res.ok) throw new ApiError(res.status, "NOT_FOUND", "The file is not available.");
+  const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

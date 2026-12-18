@@ -47,3 +47,9 @@ def put(prefix: str, data: bytes, ext: str) -> str:
 
 def get(key: str) -> bytes:
     return get_s3().get_object(Bucket=get_settings().s3_bucket_private, Key=key)["Body"].read()
+
+
+def put_at(key: str, data: bytes, content_type: str = "application/octet-stream") -> str:
+    """Store at a fixed key (event logos). Everything personal uses put() with random keys."""
+    get_s3().put_object(Bucket=get_settings().s3_bucket_private, Key=key, Body=data, ContentType=content_type)
+    return key

@@ -221,3 +221,18 @@ export type AdminInstituteRow = {
   counts: Record<RegistrationStatus, number>;
   pending_seat_request: { id: string; requested_extra: number; reason: string | null } | null;
 };
+
+export type PrintJob = {
+  id: string;
+  layout: string;
+  layout_label: string;
+  selection: string;
+  cards: number;
+  status: "queued" | "running" | "done" | "failed";
+  error: string | null;
+  file_name: string | null;
+  created_at: string;
+  finished_at: string | null;
+};
+
+export type CardStatus = { approved: number; printed: number; handed_over: number };

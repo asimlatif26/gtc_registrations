@@ -1,18 +1,21 @@
 """Focal person dashboard API (`/focal/*`). Always scoped to the signed-in focal person's institute (rule 3)."""
 
 import uuid
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.deps import client_ip, require_focal
+from app.errors import AppError
 from app.models import RegistrationStatus, StaffUser
 from app.schemas.institutes import InstituteProfileIn, SeatRequestIn
+from app.services import cards, institute_apply, print_jobs, seat_requests, storage
 from app.services import focal as svc
-from app.services import institute_apply, seat_requests
 
 router = APIRouter(prefix="/focal", tags=["focal person"])
 
@@ -145,3 +148,78 @@ def create_seat_request(
     out = seat_requests.create(db, user, body.extra, body.reason, ip)
     db.commit()
     return out
+
+
+# --- Cards and printing --------------------------------------------------------------------------------------------
+class PrintJobIn(BaseModel):
+    layout: str
+    selection: str = "new"
+    ids: list[uuid.UUID] | None = Field(default=None, max_length=2000)
+    sort: str = "name"
+    gutter_mm: int = 0
+
+
+def job_session_factory() -> Callable[[], AbstractContextManager[Session]]:
+    """Background jobs need their own session (the request's is closed by then). Overridden in tests."""
+    from app.db import SessionLocal
+
+    return SessionLocal
+
+
+@router.get("/cards/status")
+def card_status(db: Session = Depends(get_db), user: StaffUser = Depends(require_focal)):
+    return print_jobs.card_status(db, user)
+
+
+@router.get("/registrations/{reg_id}/card/{side}.png")
+def card_png(reg_id: uuid.UUID, side: str, db: Session = Depends(get_db), user=Depends(require_focal)):
+    if side not in ("front", "back"):
+        raise AppError("NOT_FOUND", "No such side.", 404)
+    ei = svc.my_event_institute(db, user)
+    reg = svc.my_registration(db, ei, reg_id)
+    r = cards.pngs(db, cards.ensure(db, reg))
+    db.commit()
+    return Response(
+        r.front if side == "front" else r.back, media_type="image/png", headers={"Cache-Control": "private, no-store"}
+    )
+
+
+@router.post("/print-jobs", status_code=202)
+def create_print_job(
+    body: PrintJobIn,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+    user: StaffUser = Depends(require_focal),
+    factory=Depends(job_session_factory),
+    ip=Depends(client_ip),
+):
+    job = print_jobs.create(db, user, body.layout, body.selection, body.ids, body.sort, body.gutter_mm, ip)
+    db.commit()
+    background.add_task(print_jobs.run, factory, job.id)
+    return print_jobs.to_out(job)
+
+
+@router.get("/print-jobs")
+def list_print_jobs(db: Session = Depends(get_db), user: StaffUser = Depends(require_focal)):
+    return print_jobs.mine(db, user)
+
+
+@router.get("/print-jobs/{job_id}")
+def get_print_job(job_id: uuid.UUID, db: Session = Depends(get_db), user: StaffUser = Depends(require_focal)):
+    return print_jobs.to_out(print_jobs.get_mine(db, user, job_id))
+
+
+@router.get("/print-jobs/{job_id}/file")
+def print_job_file(job_id: uuid.UUID, db: Session = Depends(get_db), user: StaffUser = Depends(require_focal)):
+    job = print_jobs.get_mine(db, user, job_id)
+    if job.status != "done" or not job.file_key:
+        raise AppError("NOT_FOUND", "The file is not ready.", 404)
+    mime = "application/zip" if job.file_name.endswith(".zip") else "application/pdf"
+    return Response(
+        storage.get(job.file_key),
+        media_type=mime,
+        headers={
+            "Content-Disposition": f'attachment; filename="{job.file_name}"',
+            "Cache-Control": "private, no-store",
+        },
+    )

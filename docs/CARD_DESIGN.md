@@ -136,6 +136,15 @@ Admin generates the blank-slip PDF (4 per A4) from the admin console.
 Card files are available only in the focal dashboard (and admin console). Students get an approval email telling them to collect the printed card from their focal person. Phone screenshots are not accepted at the gate (K3).
 
 ## 9. Implementation
-`apps/api/app/templates/card_front.html`, `card_back.html` (CSS variables for theme colour, logo URL, address);
-`sheet_a4_9up.html` positions card images on A4. WeasyPrint → PDF; headless Chromium → PNG. Colour extraction in
-`services/institute_colour.py` (scikit-learn k-means or OpenCV `kmeans` in Lab, `colormath`/own CIEDE2000).
+- Templates: `apps/api/app/templates/card_front.html`, `card_back.html` (CSS variables for theme colour; Jinja-style
+  placeholders). Preview for design work: `app.scripts.render_card_preview`.
+- Issue (`services/cards.py`): the first time an approved registration needs a card (preview, print, roster) a `card`
+  row is created with the signed QR and a frozen `theme_snapshot` (institute colour, logo, address, phone, name,
+  programme, days). Re-issue = new version; the old one is superseded.
+- Render (`services/card_render.py`): headless Chrome screenshots at 300 DPI (638 × 1011 px). Name fitting: one line
+  12 → 9.5 pt, else two lines 9 → 8 pt, else "set a shorter card name". Every back's QR is decoded (zxing-cpp) and
+  must equal the token before the card can be used. PNGs are cached per card version.
+- Print files (`services/print_layouts.py`): composed with Pillow at 300 DPI into PDF/ZIP (no WeasyPrint needed);
+  geometry tests in `tests/test_print_layouts.py`.
+- Event logos (CDA, HEC, QAU) are loaded into storage with `app.scripts.load_event_logos --dir …` (official files,
+  not in git). Colour extraction: `services/institute_colour.py`.

@@ -65,11 +65,11 @@ Web
 
 ## Phase 3 — Cards and printing (26 Dec – 2 Jan) → M3
 - [~] (P1) `services/qr.py` per QR_SPEC.md — sign card/slip + verify steps 1–4 + JSON test vectors done; steps 5–8 need roster (phase 3–4)
-- [~] (P1) Themed card templates (institute colour, logo, short name, address) + `theme_snapshot` — front/back templates approved 18 Dec (`app/templates/card_*.html`, preview: `app.scripts.render_card_preview`); `theme_snapshot` + render-on-approval to do
-- [ ] (P1) Card rendered on approval; available only in focal/admin dashboards (no digital card to students); QAU logo shown once
-- [ ] (P1) Print jobs: A4 9-up duplex (mirrored backs), fronts-only/backs-only, alignment test page, CR80 single, PNG ZIP
-- [ ] (P1) Selection: new / all / selected / re-issued; job log; printed counts
-- [ ] (P1) QR decode check + overflow check on every rendered card
+- [x] (P1) Themed card templates (institute colour, logo, short name, address) + `theme_snapshot` (frozen at issue; `services/cards.py`)
+- [x] (P1) Card rendered on approval; available only in focal/admin dashboards (no digital card to students); QAU logo shown once — issued at first need (preview/print) after approval, PNGs cached per version
+- [x] (P1) Print jobs: A4 9-up duplex (mirrored backs), fronts-only/backs-only, alignment test page, CR80 single, PNG ZIP (`/institute/print`)
+- [x] (P1) Selection: new / all / selected / re-issued; job log; printed counts
+- [x] (P1) QR decode check + overflow check on every rendered card (zxing-cpp read-back; name/programme fitting with 'set a shorter card name')
 - [ ] (P1) Re-issue + revoke flows (admin; focal can request)
 - [ ] (P1) Test prints on 2–3 different office printers; adjust duplex offsets setting if needed
 - [ ] (P1) **Hand-over** in focal dashboard (tick or scan QR) — required; admin hand-over report; reminder 15 Jan

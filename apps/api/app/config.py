@@ -54,6 +54,11 @@ class Settings(BaseSettings):
     # Set false locally to try student registration before event.registration_opens_at (27 Dec PKT).
     enforce_registration_window: bool = True
 
+    # Card rendering (services/card_render.py)
+    chrome_path: Path | None = None  # autodetected when unset
+    organizer_short_code: str = "QAU"  # K2: organizer's logo shown once when the institute is the organizer
+    verify_url_display: str = "gtcconference.pk/verify"  # placeholder until the domain is chosen
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
