@@ -2,7 +2,7 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, LargeBinary, String
+from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer, LargeBinary, String
 from sqlalchemy.dialects.postgresql import CITEXT, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -31,6 +31,9 @@ class StaffUser(UUIDPkMixin, TimestampMixin, Base):
     valid_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     password_setup_token_hash: Mapped[str | None] = mapped_column(String(64))
     password_setup_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Brute-force lockout (services/auth.py): consecutive wrong passwords, and when the temporary lock ends.
+    failed_logins: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class StaffSession(UUIDPkMixin, TimestampMixin, Base):

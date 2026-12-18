@@ -111,3 +111,7 @@ Web
 | Similar institute colours | Logo + large short name on every card; ΔE warnings at approval |
 | Focal persons see student data | Masked CNIC, scoped to own institute, audit log |
 | No internet at venue | Offline-first gate and desk |
+| Staff/admin password guessing | ✅ 5 wrong passwords → 15 min lock (`services/auth.py`, tests `test_auth_hardening.py`); TOTP still to do. Side effect: someone can lock an admin out for 15 min, accepted |
+| Username discovery via login timing | ✅ argon2 runs for unknown usernames too |
+| Email OTP guessing (fresh code every minute) | ✅ max 10 codes per email per 24 h (≤ 50 guesses/day against 1,000,000 codes) |
+| Join code / OTP / login hammered from one IP | Per-IP rate limits at nginx once hosting exists (`limit_req`); join codes are only 4 characters (~920k per institute), so focal approval remains the real gate |

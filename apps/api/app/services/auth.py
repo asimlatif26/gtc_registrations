@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -24,6 +24,11 @@ from app.services import notify
 _ph = PasswordHasher()
 APP_TOKEN_TTL_S = 6 * 3600
 SESSION_TTL = timedelta(hours=12)
+OTP_MAX_PER_DAY = 10  # per email + purpose, rolling 24 h; with 5 guesses per code this caps guessing at 50/day
+MAX_FAILED_LOGINS = 5  # consecutive wrong passwords before a temporary lock
+LOCKOUT_MINUTES = 15
+# Verified against when the username does not exist, so unknown and known usernames take the same time.
+_DUMMY_HASH = _ph.hash("dummy-password-for-timing")
 
 
 def _now() -> datetime:
@@ -42,6 +47,13 @@ def request_otp(db: Session, email: str, purpose: str) -> None:
     ).first()
     if recent:
         raise AppError("RATE_LIMITED", "Please wait a minute before asking for another code.", 429)
+    today = db.scalar(
+        select(func.count())
+        .select_from(Otp)
+        .where(Otp.email == email, Otp.purpose == purpose, Otp.created_at > _now() - timedelta(hours=24))
+    )
+    if today >= OTP_MAX_PER_DAY:
+        raise AppError("RATE_LIMITED", "Too many codes requested for this email today. Please try again tomorrow.", 429)
     code = f"{secrets.randbelow(10**6):06d}"
     db.add(
         Otp(
@@ -49,6 +61,7 @@ def request_otp(db: Session, email: str, purpose: str) -> None:
             purpose=purpose,
             code_hash=sha256(f"{email.lower()}:{code}"),
             expires_at=_now() + timedelta(minutes=s.otp_ttl_minutes),
+            created_at=_now(),
         )
     )
     notify.send_email(
@@ -105,15 +118,41 @@ def hash_password(pw: str) -> str:
 
 def login(db: Session, username: str, password: str) -> str:
     user = db.scalars(select(StaffUser).where(StaffUser.username == username, StaffUser.active)).first()
+    if user and user.locked_until and user.locked_until > _now():
+        raise AppError("LOCKED", f"Too many wrong passwords. Try again in {LOCKOUT_MINUTES} minutes.", 429)
     try:
-        ok = bool(user and user.password_hash and _ph.verify(user.password_hash, password))
+        # Always run argon2, even for unknown users, so timing does not reveal which usernames exist.
+        ok = _ph.verify(user.password_hash if user and user.password_hash else _DUMMY_HASH, password)
+        ok = bool(ok and user and user.password_hash)
     except VerifyMismatchError:
         ok = False
     if not ok or (user.valid_until and user.valid_until < _now()):
+        if user:
+            _record_failed_login(db, user)
         raise AppError("FORBIDDEN", "Wrong username or password.", 401)
+    user.failed_logins = 0
+    user.locked_until = None
     token = secrets.token_urlsafe(32)
     db.add(StaffSession(staff_user_id=user.id, token_hash=sha256(token), expires_at=_now() + SESSION_TTL))
     return token
+
+
+def _record_failed_login(db: Session, user: StaffUser) -> None:
+    """Atomic increment, committed now: the request ends in an error and the router will not commit."""
+    count = db.execute(
+        update(StaffUser)
+        .where(StaffUser.id == user.id)
+        .values(failed_logins=StaffUser.failed_logins + 1)
+        .returning(StaffUser.failed_logins)
+    ).scalar_one()
+    if count >= MAX_FAILED_LOGINS:
+        db.execute(
+            update(StaffUser)
+            .where(StaffUser.id == user.id)
+            .values(failed_logins=0, locked_until=_now() + timedelta(minutes=LOCKOUT_MINUTES))
+        )
+    db.commit()
+    db.refresh(user)
 
 
 def staff_for_token(db: Session, token: str) -> StaffUser | None:
