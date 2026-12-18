@@ -32,3 +32,6 @@
 - 🟢 A rejected institute can be applied for again (by anyone with a new email); the earlier history is kept.
 
 Not done yet in this slice (tracked in PLAN.md): staff TOTP (password only for now), the focal person's own card at approval (phase 3), photo face/blur checks (`services/photo.py`), short-lived signed URLs for logos and photos (served through the API for now), the real HEC institute list (loader script is ready).
+
+## Card front layout (18 Dec, photo moved to centre)
+- 🟠 Photo is now centred on the front (CARD_DESIGN.md §3). The institute logo moved from beside the photo into the colour band, in a small white chip next to the short name (7 × 7 mm). Alternative: a round logo badge overlapping the photo's lower corner. Which do you prefer?

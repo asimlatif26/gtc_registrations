@@ -22,21 +22,55 @@ The theme used is saved on the card (`card.theme_snapshot`) at issue time.
 ## 3. Front
 ```
 ┌───────────────────────────┐
-│ [CDA] [HEC] [QAU-org]     │  event logos row (white strip)
-│ GREENING THE CAPITAL      │  header in institute colour
-│ 19–21 JAN 2027 · F-9 ISB  │
-│ ┌──────┐   ┌───────────┐  │
-│ │INST. │   │           │  │  institute logo (left)   photo 26 × 32.5 mm (right)
-│ │ LOGO │   │   PHOTO   │  │
-│ └──────┘   └───────────┘  │
-│       Ayesha Khan         │  name 11–13 pt, auto-shrink, ≤ 2 lines
-│   BS Botany · Semester 6  │  programme / designation
-│ ▓▓▓▓▓▓▓  QAU  ▓▓▓▓▓▓▓▓▓▓  │  band: institute colour + SHORT NAME large (white text)
-│ [STUDENT] GTC27-QAU-00041-K│  category tag + code
-│ D1 D2 D3                  │  valid-day boxes
+│   [CDA]   [HEC]   [QAU]   │  event logos row (white strip), centred, evenly spaced
+│   GREENING THE CAPITAL    │  header in institute colour, centred
+│  19–21 JAN 2027 · F-9 ISB │
+│       ┌───────────┐       │
+│       │           │       │  photo 26 × 32.5 mm, horizontally CENTRED
+│       │   PHOTO   │       │  (14 mm free on each side), thin white
+│       │           │       │  frame + 0.5 mm institute-colour outline
+│       └───────────┘       │
+│        Ayesha Khan        │  name 11–13 pt, centred, auto-shrink, ≤ 2 lines
+│   BS Botany · Semester 6  │  programme / designation, centred
+│ ▓▓▓ (LOGO)  QAU ▓▓▓▓▓▓▓▓▓ │  band: institute colour; institute logo in a white
+│                           │  rounded chip (7 × 7 mm) + SHORT NAME large, centred as a pair
+│[STUDENT] GTC27-QAU-00041-K│  category tag + code
+│        D1  D2  D3         │  valid-day boxes, centred
 └───────────────────────────┘
 ```
-Event logos: CDA, HEC and the organizer (QAU Dept. of Plant Sciences). When the institute **is** QAU, the QAU logo is shown **once** (K2): the event logo row shows CDA + HEC only.
+The front is laid out on a single centre axis: event logos, title, photo, name and the logo + short-name pair all
+centre on the card's vertical midline, so the card reads the same however a badge holder is cut or tilted.
+
+**Logos on the front**
+- **Event logos** (CDA, HEC, organizer QAU Dept. of Plant Sciences): one row in the white strip, each fitted into an
+  equal box (max 14 × 6 mm, aspect kept), evenly spaced and centred. Keep this row below the 8 mm lanyard-slot zone
+  if the holder is punched; otherwise it may sit in it. When the institute **is** QAU, the QAU logo is shown
+  **once** (K2): the row shows CDA + HEC only, still centred.
+- **Institute logo**: no longer beside the photo. It sits in the band, inside a **white rounded chip** (7 × 7 mm, 0.8 mm
+  padding) to the left of the short name. The white chip keeps the logo legible even though the band colour is
+  usually taken from that same logo. The chip + short name are centred together; a long short name shrinks to fit
+  before the chip is dropped.
+- The institute logo also stays on the back (small, near the lost-and-found address, §4).
+
+**Vertical budget (front, 85.6 mm)** — for the template and the overflow check (§7.5):
+
+| Block | Height |
+|---|---|
+| Top safe margin | 3 mm |
+| Event logos strip | 7 mm |
+| Header (title + date) | 9 mm |
+| Gap | 2 mm |
+| Photo (centred) | 32.5 mm |
+| Gap | 1.5 mm |
+| Name (≤ 2 lines) + programme | 10 mm |
+| Band (logo chip + short name) | 9 mm |
+| Category tag + code | 4 mm |
+| Day boxes | 4 mm |
+| Bottom safe margin | 3.6 mm |
+| **Total** | **85.6 mm** |
+
+If the name takes 2 lines at the smallest size and still overflows, the card fails the overflow check rather than
+shrinking the photo.
 
 ## 4. Back
 ```
