@@ -73,12 +73,15 @@ class FocalIn(BaseModel):
     designation: str = Field(min_length=2, max_length=120)
     department: str = Field(min_length=2, max_length=120)
     id_type: IdType = IdType.cnic
-    id_number: str = Field(min_length=6, max_length=20)
-    mobile: str = Field(min_length=10, max_length=16)
+    # Optional when updating an application: blank keeps the saved (encrypted) value.
+    id_number: str | None = Field(default=None, min_length=6, max_length=20)
+    mobile: str | None = Field(default=None, min_length=10, max_length=16)
 
     @field_validator("mobile")
     @classmethod
-    def _mobile(cls, v: str) -> str:
+    def _mobile(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
         digits = re.sub(r"[\s-]", "", v)
         if re.fullmatch(r"03\d{9}", digits):
             return "+92" + digits[1:]

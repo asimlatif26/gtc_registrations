@@ -344,3 +344,23 @@ def test_audit_log_is_append_only(db_session, event):
     db_session.flush()
     with pytest.raises(Exception, match="append-only"):
         db_session.execute(text("update audit_log set action = 'y'"))
+
+
+def test_update_keeps_id_and_mobile_when_blank(client, db_session, event, _outbox):
+    app_id, h = full_application(client, _outbox)
+    p = payload()
+    p["focal"]["id_number"] = None
+    p["focal"]["mobile"] = None
+    p["focal"]["designation"] = "Professor"
+    r = client.put(f"/institute-applications/{app_id}", json=p, headers=h)
+    assert r.status_code == 200, r.text
+    assert r.json()["focal"]["designation"] == "Professor" and r.json()["focal"]["mobile_last4"] == "4567"
+    assert db_session.scalars(select(Person)).one().id_last4 == "5671"
+
+
+def test_create_requires_id_number(client, event, _outbox):
+    h = otp_token(client, _outbox, "focal@fus.edu.pk")
+    p = payload()
+    p["focal"]["id_number"] = None
+    r = client.post("/institute-applications", json=p, headers=h)
+    assert r.status_code == 422 and "focal.id_number" in r.json()["error"]["fields"]

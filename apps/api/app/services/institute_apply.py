@@ -164,30 +164,38 @@ def _assert_institute_free(db: Session, ev: Event, inst: Institute, own_ei: Even
 
 def _upsert_person(db: Session, data: ApplicationIn, email: str, existing: Person | None) -> Person:
     f = data.focal
-    prot = cnic.protect(f.id_type, f.id_number)
-    by_id = db.scalars(select(Person).where(Person.id_number_hmac == prot["id_number_hmac"])).first()
+    if existing is None and (not f.id_number or not f.mobile):
+        missing = {k: "required" for k, v in (("focal.id_number", f.id_number), ("focal.mobile", f.mobile)) if not v}
+        raise AppError("VALIDATION", "Please fill in the highlighted fields.", 422, missing)
     by_email = db.scalars(select(Person).where(Person.email == email)).first()
     if existing and by_email and by_email is not existing:
         raise AppError("VALIDATION", "This email is already used by someone else.", 409)
     person = existing or by_email
-    if by_id and by_id is not person:
-        raise AppError(
-            "DUPLICATE_ID",
-            "This ID number is already registered with a different email.",
-            409,
-            {"focal.id_number": "duplicate"},
-        )
+    prot = cnic.protect(f.id_type, f.id_number) if f.id_number else None
+    if prot:
+        by_id = db.scalars(select(Person).where(Person.id_number_hmac == prot["id_number_hmac"])).first()
+        if by_id and by_id is not person:
+            raise AppError(
+                "DUPLICATE_ID",
+                "This ID number is already registered with a different email.",
+                409,
+                {"focal.id_number": "duplicate"},
+            )
+    elif person is None or f.id_type != person.id_type:
+        raise AppError("VALIDATION", "Enter the ID number.", 422, {"focal.id_number": "required"})
     if person is None:
-        person = Person(email=email, id_type=f.id_type, **prot, full_name=f.full_name)
+        person = Person(email=email, id_type=f.id_type, full_name=f.full_name, **prot)
         db.add(person)
     person.title, person.full_name, person.gender = f.title, f.full_name, f.gender
-    person.id_type = f.id_type
-    person.id_number_enc, person.id_number_hmac, person.id_last4 = (
-        prot["id_number_enc"],
-        prot["id_number_hmac"],
-        prot["id_last4"],
-    )
-    person.phone_e164 = f.mobile
+    if prot:
+        person.id_type = f.id_type
+        person.id_number_enc, person.id_number_hmac, person.id_last4 = (
+            prot["id_number_enc"],
+            prot["id_number_hmac"],
+            prot["id_last4"],
+        )
+    if f.mobile:
+        person.phone_e164 = f.mobile
     return person
 
 
@@ -330,6 +338,7 @@ def upload_logo(db: Session, ei_id: uuid.UUID, data: bytes, email: str, ip=None)
     inst.logo_vector_key = storage.put("logos", processed.svg, "svg") if processed.svg else None
     suggestions = institute_colour.suggest_colours(processed.png, other_active_colours(db, inst.id))
     suggestions["warnings"] = processed.warnings
+    suggestions["applicant_choice"] = suggestions["recommended"]  # until the applicant picks another swatch
     inst.colour_suggestions = suggestions
     audit.log(db, "institute_application.logo", "event_institute", ei.id, actor_email=email, ip=ip)
     db.flush()

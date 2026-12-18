@@ -42,16 +42,16 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · (P1) must-have · (P2) 
 ## Phase 1 — Institute onboarding (20–24 Dec) → M1
 API
 - [ ] (P1) Models + migrations: `event`, `category`, `institute`, `event_institute`, `focal_person`, `seat_request`, `person`, `photo`, `staff_user`, `audit_log`, `otp`
-- [ ] (P1) `services/cnic.py` (CNIC + B-Form + passport): validate, encrypt, HMAC, mask — tests
-- [ ] (P1) `services/photo.py`: re-encode, EXIF strip, one-face/blur/brightness checks
-- [ ] (P1) `services/institute_logo.py`: accept PNG/SVG, trim, normalise to transparent 1000 px PNG
-- [ ] (P1) `services/institute_colour.py`: Lab k-means swatches, contrast fix, CIEDE2000 vs other institutes — tests with sample logos
-- [ ] (P1) Institute application endpoint (with email OTP); one-active-focal-per-institute check
-- [ ] (P1) Admin: list applications, approve (seat quota + colour), reject, request changes; join code generation; focal login creation; welcome email
-- [ ] (P1) Audit log everywhere
+- [x] (P1) `services/cnic.py` (CNIC + B-Form + passport): validate, encrypt, HMAC, mask — tests
+- [~] (P1) `services/photo.py`: re-encode, EXIF strip, one-face/blur/brightness checks (re-encode + crop done for focal photos; face/blur/brightness checks to do)
+- [x] (P1) `services/institute_logo.py`: accept PNG/SVG, trim, normalise to transparent 1000 px PNG
+- [x] (P1) `services/institute_colour.py`: Lab k-means swatches, contrast fix, CIEDE2000 vs other institutes — tests with sample logos
+- [x] (P1) Institute application endpoint (with email OTP); one-active-focal-per-institute check
+- [x] (P1) Admin: list applications, approve (seat quota + colour), reject, request changes; join code generation; focal login creation; welcome email (focal person's own card waits for phase 3)
+- [~] (P1) Audit log everywhere (append-only table; onboarding actions logged)
 Web
-- [ ] (P1) "Register your institute" form with logo upload + live colour swatches
-- [ ] (P1) Admin: institute applications queue, approve dialog (quota, colour picker with ΔE warnings)
+- [x] (P1) "Register your institute" form with logo upload + live colour swatches
+- [x] (P1) Admin: institute applications queue, approve dialog (quota, colour picker with ΔE warnings)
 
 ## Phase 2 — Registration + focal approval (22–27 Dec) → M2
 - [ ] (P1) `/join/{code}`; institutional-email domain check at OTP step (admin can switch off per institute); student form; deadline enforcement

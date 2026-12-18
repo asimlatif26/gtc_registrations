@@ -22,3 +22,13 @@
 - 🟢 Gate app Android package id `pk.gtcconference.gate` is a placeholder until the domain is chosen.
 - 🟢 Event row seeded with applications opening 24 Dec 00:00 PKT and student registration 27 Dec 00:00 PKT.
 - 🟠 `gtc27a` offline backup: proposal is two encrypted USB copies held by two different organizers. Who holds them?
+
+## Institute onboarding (built 18 Dec, guesses to confirm)
+- 🟠 Logos: only PNG and SVG are accepted (spec). Should JPEG logos be accepted too? Opaque PNGs on a white background currently get the white removed automatically, with a "check the preview" warning.
+- 🟠 The email the applicant verifies with the code becomes the focal person's official email and login username. OK, or should they be able to give a different official email?
+- 🟢 Join codes look like `QAU-7K3P` (short code + 4 characters without 0/O/1/I/L). Rotating a code stops the old link immediately.
+- 🟢 When a logo has no usable colour (black/white/grey only), the suggested card colour is conference green `#1F5F3A`.
+- 🟢 Admins can't edit an application directly; they send it back with "Request changes" and the applicant edits it.
+- 🟢 A rejected institute can be applied for again (by anyone with a new email); the earlier history is kept.
+
+Not done yet in this slice (tracked in PLAN.md): staff TOTP (password only for now), the focal person's own card at approval (phase 3), photo face/blur checks (`services/photo.py`), short-lived signed URLs for logos and photos (served through the API for now), the real HEC institute list (loader script is ready).

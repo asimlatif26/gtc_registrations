@@ -59,6 +59,17 @@ pnpm dev
 ```
 Open http://localhost:3000 and http://localhost:3000/verify (should list `gtclocal` while the API is running).
 
+### Try institute onboarding (applications + admin approval)
+With the API and portal running:
+1. Make yourself an admin (asks for a password): `cd apps/api && uv run python -m app.scripts.create_admin --username admin@example.com --name "Local Admin"`
+2. Optional: load a picker list, a CSV with `name,city,type` columns: `uv run python -m app.scripts.load_institute_catalog institutes.csv`
+3. Apply as a focal person at http://localhost:3000/institute/apply. The 6-digit code arrives in Mailpit
+   (http://localhost:8025). Use a made-up institute and CNIC, plus any PNG logo (600 px or more) and a photo.
+4. Sign in at http://localhost:3000/admin/login, open the application under Institutes, pick a colour and approve.
+5. In Mailpit, open the welcome email: it has the join link and a "set your password" link for the focal person.
+
+`ENFORCE_APPLICATION_WINDOW=false` in `.env` lets the form work before applications open on 24 Dec.
+
 ## 6. Gate app shell (optional)
 ```bash
 cd apps/scanner
