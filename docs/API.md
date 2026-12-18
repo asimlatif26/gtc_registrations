@@ -84,7 +84,11 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 ## Desk and gate
 Desk: `/desk/roster`, `/desk/lookup`, `/desk/walk-ins` (admin approves), `/desk/handovers`, `POST /desk/slips/bind` `{slip_token, registration_id, days, reason}` (DESK_OPERATIONS.md).
 Gate: `GET /verify/slips?since=` (bindings), `POST /verify/slips/check` (online check).
-Gate: see VERIFIER_APP.md §8. Web backup scanner `/gate` uses the same `/verify/*` endpoints.
+Gate (built): `GET /verify/me`, `POST /verify/check` `{token}|{code}` (online verdict + full details + today's entries),
+`POST /verify/entries` (batch, idempotent by `client_id`; `manual_override` needs a supervisor + reason),
+`GET /verify/roster?since=` (approved people, removed ids, slip bindings, superseded token ids), `POST /verify/thumbs`,
+`GET /verify/registrations/{id}/photo.jpg`, `GET /verify/registrations/{id}/student-card` (supervisor, audit-logged).
+Web backup scanner `/gate` uses the same endpoints. Admin staff accounts: `GET/POST /admin/staff`, `POST /admin/staff/{id}/deactivate`.
 
 ## Errors
 `{ "error": { "code": "...", "message": "...", "fields": {...} } }` — codes include `VALIDATION`, `DUPLICATE_ID`,

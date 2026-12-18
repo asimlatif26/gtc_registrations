@@ -2,7 +2,7 @@
 
 from app.models.audit import AuditLog
 from app.models.base import Base
-from app.models.card import Card, EntrySlip, PrintJob
+from app.models.card import Card, EntrySlip, GateEntry, PrintJob
 from app.models.event import Category, Event
 from app.models.institute import (
     EventInstitute,
@@ -37,6 +37,7 @@ __all__ = [
     "EventInstitute",
     "EventInstituteStatus",
     "FocalPerson",
+    "GateEntry",
     "IdType",
     "Institute",
     "InstituteCatalog",

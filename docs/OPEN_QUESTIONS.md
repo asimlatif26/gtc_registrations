@@ -53,3 +53,5 @@ Not done yet in this slice (tracked in PLAN.md): staff TOTP (password only for n
 ## Event-day verification (built 19 Dec, guesses to confirm)
 - 🟠 Public /verify: rate limit 20 checks per IP per hour is in; the CAPTCHA after 5 needs a provider choice (hCaptcha / Cloudflare Turnstile / none). Which?
 - 🟢 /verify doesn't tell "revoked" apart from "expired" or "voided slip": all show "This card is not valid" (spec: same-shaped responses).
+- 🟠 Gate/desk/admin login is password only for now; the spec asks for TOTP on staff accounts (SECURITY_PRIVACY §2). Add before the event, or accept password + 5-try lockout for the 3 days?
+- 🟢 At /gate, "Admit" is offered only on GREEN; AMBER/RED need a supervisor override with a reason (logged).

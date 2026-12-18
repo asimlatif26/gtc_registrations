@@ -57,6 +57,9 @@ export default function AdminInstitutes() {
           <Link className="rounded border px-3 py-2 hover:bg-neutral-50" href="/admin/slips">
             Paper slips
           </Link>
+          <Link className="rounded border px-3 py-2 hover:bg-neutral-50" href="/admin/staff">
+            Staff
+          </Link>
         </nav>
       </div>
       <nav className="flex gap-2 border-b">

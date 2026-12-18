@@ -77,7 +77,7 @@ Web
 
 ## Phase 4 — Event-day tools (30 Dec – 8 Jan) → M4
 - [ ] (P1) Gate Android app (VERIFIER_APP.md): login, offline roster with full details + thumbnails, scan → verdict → entry, re-entry silent allow, sync, APK
-- [ ] (P1) Web `/gate` backup scanner (shares verification code with `/verify`)
+- [x] (P1) Web `/gate` backup scanner (shares verification code with `/verify`) — camera/code, photo + full details, admit/deny logged, supervisor override with reason; `/admin/staff` for gate/desk accounts
 - [x] (P1) Public verify page (PUBLIC_VERIFY.md) — scan or code, steps 1–7, no personal data, 20/IP/hour (Redis); CAPTCHA after 5 still to do
 - [ ] (P1) Help desk console (DESK_OPERATIONS.md): lookup, desk hand-over, walk-in entry → admin approval, **slip binding by scan**
 - [ ] (P1) Gate app: slip verification + binding sync + "Check online"

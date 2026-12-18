@@ -259,3 +259,38 @@ export type PrintJob = {
 };
 
 export type CardStatus = { approved: number; printed: number; handed_over: number };
+
+export type GatePerson = {
+  id: string;
+  status: RegistrationStatus;
+  attendee_code: string;
+  full_name: string;
+  card_name: string | null;
+  category: "ST" | "FP";
+  institute: { short_code: string; short_name: string; name: string; colour_hex: string | null };
+  department: string | null;
+  programme: string | null;
+  semester: string | null;
+  enrollment_no: string | null;
+  id_type: string;
+  id_masked: string;
+  days: number;
+  card_version: number | null;
+  handed_over: boolean;
+  focal_person: { name: string; phone: string | null };
+  has_photo: boolean;
+};
+
+export type GateCheck = {
+  result: string;
+  colour: "green" | "amber" | "red";
+  message: string;
+  credential: "card" | "slip" | null;
+  slip_serial: string | null;
+  slip_id: string | null;
+  scanned_card_version: number | null;
+  notes: string[];
+  person: GatePerson | null;
+  entries_today: { at: string; result: string }[];
+  suggested_result: string;
+};

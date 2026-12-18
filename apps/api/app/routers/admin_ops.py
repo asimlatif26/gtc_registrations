@@ -1,6 +1,7 @@
 """Admin: registrations (search, approve on behalf, re-issue, revoke), re-issue requests, paper slips, reports."""
 
 import uuid
+from datetime import datetime
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import Response
@@ -9,9 +10,9 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.deps import client_ip, require_admin
-from app.models import RegistrationStatus, StaffUser
+from app.models import RegistrationStatus, StaffRole, StaffUser
 from app.services import admin_registrations as regs
-from app.services import institute_apply, slips
+from app.services import institute_apply, slips, staff
 
 router = APIRouter(prefix="/admin", tags=["admin: registrations, slips"])
 
@@ -123,3 +124,31 @@ def slip_void(body: SlipVoidIn, db: Session = Depends(get_db), admin=Depends(req
     n = slips.void(db, admin, body.serials, body.all_blank, body.reason, ip)
     db.commit()
     return {"voided": n}
+
+
+class StaffIn(BaseModel):
+    username: str = Field(min_length=5, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    name: str = Field(min_length=2, max_length=120)
+    role: StaffRole
+    valid_until: datetime | None = None
+
+
+@router.get("/staff")
+def list_staff(db: Session = Depends(get_db), admin: StaffUser = Depends(require_admin)):
+    return staff.list_staff(db)
+
+
+@router.post("/staff", status_code=201)
+def create_staff(body: StaffIn, db: Session = Depends(get_db), admin=Depends(require_admin), ip=Depends(client_ip)):
+    out = staff.create(db, admin, body.username.lower(), body.name, body.role, body.valid_until, ip)
+    db.commit()
+    return out
+
+
+@router.post("/staff/{user_id}/deactivate")
+def deactivate_staff(
+    user_id: uuid.UUID, db: Session = Depends(get_db), admin=Depends(require_admin), ip=Depends(client_ip)
+):
+    out = staff.deactivate(db, admin, user_id, ip)
+    db.commit()
+    return out

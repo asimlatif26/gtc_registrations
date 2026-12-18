@@ -13,12 +13,14 @@ export class ApiError extends Error {
   }
 }
 
-export type Auth = { admin?: boolean; application?: boolean; registrant?: boolean; focal?: boolean };
+export type Auth = { admin?: boolean; application?: boolean; registrant?: boolean; focal?: boolean; gate?: boolean; desk?: boolean };
 
 const APP_TOKEN = "gtc.applicationToken";
 const ADMIN_TOKEN = "gtc.adminToken";
 const REGISTRANT_TOKEN = "gtc.registrantToken";
 const FOCAL_TOKEN = "gtc.focalToken";
+const GATE_TOKEN = "gtc.gateToken";
+const DESK_TOKEN = "gtc.deskToken";
 
 function store(key: string) {
   return {
@@ -37,6 +39,10 @@ export const tokens = {
   setRegistrant: store(REGISTRANT_TOKEN).set,
   focal: store(FOCAL_TOKEN).get,
   setFocal: store(FOCAL_TOKEN).set,
+  gate: store(GATE_TOKEN).get,
+  setGate: store(GATE_TOKEN).set,
+  desk: store(DESK_TOKEN).get,
+  setDesk: store(DESK_TOKEN).set,
 };
 
 function headers(auth: Auth, json: boolean): HeadersInit {
@@ -46,6 +52,8 @@ function headers(auth: Auth, json: boolean): HeadersInit {
   if (auth.application && tokens.application()) h["X-Application-Token"] = tokens.application()!;
   if (auth.registrant && tokens.registrant()) h["X-Registrant-Token"] = tokens.registrant()!;
   if (auth.focal && tokens.focal()) h["Authorization"] = `Bearer ${tokens.focal()}`;
+  if (auth.gate && tokens.gate()) h["Authorization"] = `Bearer ${tokens.gate()}`;
+  if (auth.desk && tokens.desk()) h["Authorization"] = `Bearer ${tokens.desk()}`;
   return h;
 }
 

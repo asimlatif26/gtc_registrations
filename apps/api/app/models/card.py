@@ -76,3 +76,25 @@ class EntrySlip(UUIDPkMixin, TimestampMixin, Base):
         # One bound slip per registration (DATA_MODEL.md).
         Index("uq_entry_slip_bound", "registration_id", unique=True, postgresql_where=text("status = 'bound'")),
     )
+
+
+class GateEntry(UUIDPkMixin, TimestampMixin, Base):
+    """One scan decision at the gate (DATA_MODEL.md `gate_entry`). `client_id` makes offline re-sync idempotent."""
+
+    __tablename__ = "gate_entry"
+    client_id: Mapped[str] = mapped_column(String(40), unique=True)
+    registration_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("registration.id"), index=True
+    )
+    card_version: Mapped[int | None] = mapped_column(Integer)
+    event_day: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # PKT midnight of the scan day
+    device_id: Mapped[str | None] = mapped_column(String(64))
+    staff_user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("staff_user.id"))
+    scanned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    credential: Mapped[str] = mapped_column(String(8))  # card | slip
+    slip_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("entry_slip.id"))
+    # admitted | reentry | manual_override | denied_{revoked,day,superseded,slip,invalid}
+    result: Mapped[str] = mapped_column(String(20))
+    override_reason: Mapped[str | None] = mapped_column(Text)
+    offline: Mapped[bool] = mapped_column(default=False)
