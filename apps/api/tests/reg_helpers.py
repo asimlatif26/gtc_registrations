@@ -28,7 +28,7 @@ def jpeg(size=(800, 1000), colour=(120, 140, 160)) -> bytes:
     return b.getvalue()
 
 
-def make_institute(db, short="FUS", domains=("fus.edu.pk",), quota=50, require_email=True, n=1):
+def make_institute(db, short="FUS", domains=("fus.edu.pk",), quota=50, require_email=False, n=1):
     """An approved institute with an active focal person who can sign in. Returns (event_institute, headers)."""
     ev = db.scalars(select(Event).where(Event.code == "GTC27")).one()
     inst = Institute(

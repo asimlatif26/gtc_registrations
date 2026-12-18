@@ -58,20 +58,29 @@ def test_student_happy_path(client, db_session, outbox, _local_services):
     assert client.get("/me/student-card.jpg", headers=h).content.startswith(b"\xff\xd8")
 
 
-def test_email_domain_rule(client, db_session, outbox):
+def test_any_email_accepted_and_flagged(client, db_session, outbox):
+    """DECISIONS Q1: personal emails are accepted; the institutional-email marker tells the focal person."""
     ei, _ = make_institute(db_session)
-    r = client.post("/registrations/otp/request", json={"email": "ali@gmail.com", "join_code": ei.join_code})
-    assert r.status_code == 422 and r.json()["error"]["code"] == "EMAIL_DOMAIN_NOT_ALLOWED"
-    # Subdomains must be listed explicitly
-    r = client.post("/registrations/otp/request", json={"email": "ali@stu.fus.edu.pk", "join_code": ei.join_code})
-    assert r.status_code == 422
-
-
-def test_domain_rule_switched_off_flags_student(client, db_session, outbox):
-    ei, _ = make_institute(db_session, short="OPN", require_email=False)
     h = student_token(client, outbox, "ali@gmail.com", ei.join_code)
     r = client.post("/me/registrations", json=form(ei.join_code), headers=h)
     assert r.status_code == 201 and r.json()["institutional_email_verified"] is False
+
+
+def test_subdomain_counts_as_institutional(client, db_session, outbox):
+    ei, _ = make_institute(db_session)
+    h = student_token(client, outbox, "ali@stu.fus.edu.pk", ei.join_code)
+    r = client.post("/me/registrations", json=form(ei.join_code), headers=h)
+    assert r.json()["institutional_email_verified"] is True
+    # look-alike domains are not subdomains
+    from app.services.registration import domain_matches
+
+    assert not domain_matches(ei.institute, "x@evilfus.edu.pk")
+
+
+def test_strict_rule_when_admin_switches_it_on(client, db_session, outbox):
+    ei, _ = make_institute(db_session, short="STR", require_email=True)
+    r = client.post("/registrations/otp/request", json={"email": "ali@gmail.com", "join_code": ei.join_code})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "EMAIL_DOMAIN_NOT_ALLOWED"
 
 
 def test_invalid_join_code(client, db_session):
@@ -134,6 +143,14 @@ def test_bad_student_card_rejected(client, db_session, outbox):
     client.post("/me/registrations", json=form(ei.join_code), headers=h)
     r = client.post("/me/student-card", headers=h, files={"file": ("c.pdf", b"%PDF-1.4 fake", "application/pdf")})
     assert r.status_code == 422
+    import io
+
+    from PIL import Image
+
+    b = io.BytesIO()
+    Image.new("RGB", (1000, 640), (200, 200, 200)).save(b, "WEBP")
+    r = client.post("/me/student-card", headers=h, files={"file": ("c.webp", b.getvalue(), "image/webp")})
+    assert r.status_code == 422  # DECISIONS Q2: JPEG or PNG only
 
 
 # --- Focal side ----------------------------------------------------------------------------------------------------

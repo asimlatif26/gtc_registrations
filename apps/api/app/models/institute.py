@@ -73,7 +73,8 @@ class Institute(UUIDPkMixin, TimestampMixin, Base):
     )
     colour_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     email_domains: Mapped[list[str]] = mapped_column(ARRAY(String(253)), default=list)
-    require_institutional_email: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Off by default (DECISIONS Q1, 19 Dec): any email accepted; admin may still switch strict checking on.
+    require_institutional_email: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     status: Mapped[InstituteStatus] = mapped_column(
         Enum(InstituteStatus, name="institute_status"), default=InstituteStatus.pending
     )

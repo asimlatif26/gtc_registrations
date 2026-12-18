@@ -239,7 +239,7 @@ def create_application(db: Session, data: ApplicationIn, email: str, ip: str | N
         inst = Institute(
             short_code=data.institute.short_code,
             status=InstituteStatus.pending,
-            require_institutional_email=True,
+            require_institutional_email=False,  # DECISIONS Q1
             email_domains=[],
         )
         db.add(inst)

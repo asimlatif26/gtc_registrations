@@ -39,8 +39,8 @@ One active focal person per institute (F6); admin can replace. Institutes and fo
 
 ## 4. Student registration
 1. Focal person shares the link (or join code) with students.
-2. Student enters their **institutional email** → domain must match the institute's domains → OTP.
-   (If admin has switched off the domain rule for an institute without student emails — OPEN_QUESTIONS — any email is accepted and flagged.)
+2. Student enters **any email** (DECISIONS Q1) → OTP. Emails at the institute's domains or their subdomains are marked
+   "institutional" in the focal queue; the admin can switch strict checking on per institute.
 3. Form: personal details, CNIC or **B-Form** (under 18), **enrollment/registration number**, department, programme, semester,
    days attending, photo, **student ID card image** (front).
 4. Status **Pending focal approval**. Registration and focal approval both close **10 Jan 23:59 PKT** (S3).

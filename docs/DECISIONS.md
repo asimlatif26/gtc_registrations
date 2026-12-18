@@ -4,6 +4,14 @@ Three rounds so far. Later rounds override earlier ones. Current state of each t
 
 ---
 
+## Round 5 — Student registration (19 Dec 2026)
+| # | Answer | Effect |
+|---|---|---|
+| Q1 | Students may register with **any email, including personal** ones | Replaces S6. No domain check by default; `require_institutional_email` defaults off (admin can still switch strict checking on per institute). Emails at a listed domain **or any subdomain** are marked "institutional" for the focal person |
+| Q2 | Student ID card image is **required, JPEG or PNG** | No PDF; WEBP also refused |
+
+---
+
 ## Round 4 — Final open items (18 Dec 2026, 19:11)
 | # | Answer | Effect |
 |---|---|---|

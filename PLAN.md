@@ -106,7 +106,7 @@ Web
 | Poor print quality / misaligned duplex | Alignment test sheet; fronts/backs separate PDFs; badge-holder option on plain paper |
 | Institute never prints cards | Daily printed/handed-over report; organizers follow up — no desk printer, so this must be solved before the event |
 | Walk-ins / lost cards on site | Pre-printed paper slips bound at the desk (needs mobile data at the desk) |
-| Students without institutional email | Admin can switch off the domain rule per institute; flagged in focal queue |
+| Students without institutional email | ✅ Any email accepted (DECISIONS Q1); non-institutional ones flagged in the focal queue |
 | Join code shared outside the institute | Focal approval is the gate; rotate code; optional email-domain badge |
 | Similar institute colours | Logo + large short name on every card; ΔE warnings at approval |
 | Focal persons see student data | Masked CNIC, scoped to own institute, audit log |

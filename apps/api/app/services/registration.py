@@ -57,12 +57,14 @@ def email_domain(email: str) -> str:
 
 
 def domain_matches(inst: Institute, email: str) -> bool:
-    """Exact match against the domains the focal person listed (P5). Subdomains must be listed separately."""
-    return email_domain(email) in {d.lower() for d in inst.email_domains}
+    """Listed domain or any subdomain of it (DECISIONS Q1): stu.qau.edu.pk matches qau.edu.pk."""
+    dom = email_domain(email)
+    return any(dom == d.lower() or dom.endswith("." + d.lower()) for d in inst.email_domains)
 
 
 def check_email_allowed(inst: Institute, email: str) -> bool:
-    """Returns whether the domain matched; raises when the institute requires an institutional email (S6/P4)."""
+    """Returns whether the domain matched. Any email is accepted (DECISIONS Q1) unless the admin switched strict
+    checking on for this institute; a non-matching email is then refused."""
     ok = domain_matches(inst, email)
     if not ok and inst.require_institutional_email:
         allowed = ", ".join(f"@{d}" for d in inst.email_domains) or "your institute's domain"

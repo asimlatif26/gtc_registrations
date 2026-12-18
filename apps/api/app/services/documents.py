@@ -1,5 +1,5 @@
 """Student ID card images (rule 1): re-encoded server-side, then AES-256-GCM encrypted before storage.
-Only ciphertext reaches the bucket; the key comes from DOC_ENC_KEY_B64. PDFs are not accepted yet (OPEN_QUESTIONS)."""
+Only ciphertext reaches the bucket; the key comes from DOC_ENC_KEY_B64. JPEG or PNG only (DECISIONS Q2)."""
 
 import base64
 import hashlib
@@ -35,7 +35,7 @@ def reencode_student_card(data: bytes) -> bytes:
         raise AppError("VALIDATION", "The ID card image is larger than 5 MB.", 422, {"file": "too_large"})
     try:
         img = Image.open(io.BytesIO(data))
-        if img.format not in {"JPEG", "PNG", "WEBP"}:
+        if img.format not in {"JPEG", "PNG"}:  # DECISIONS Q2
             raise ValueError
         img = ImageOps.exif_transpose(img).convert("RGB")
     except Exception as e:
