@@ -107,11 +107,28 @@ def normalise_enrollment(v: str) -> str:
 
 
 # --- OTP ---------------------------------------------------------------------------------------------------------
-def request_otp(db: Session, email: str, join_code: str) -> None:
-    ei = inst_svc.lookup_join_code(db, join_code)
-    check_registration_open(db.get(Event, ei.event_id))
-    check_email_allowed(ei.institute, email)
-    auth.request_otp(db, email, OTP_PURPOSE)
+def request_otp(db: Session, email: str, join_code: str | None) -> None:
+    if join_code:
+        ei = inst_svc.lookup_join_code(db, join_code)
+        check_registration_open(db.get(Event, ei.event_id))
+        check_email_allowed(ei.institute, email)
+        auth.request_otp(db, email, OTP_PURPOSE)
+        return
+    # Returning student: send a code only if they have a registration, but answer the same either way so the
+    # endpoint can't be used to find out who registered.
+    ev = inst_svc.active_event(db)
+    has_reg = db.scalars(
+        select(Registration.id)
+        .join(Person, Person.id == Registration.person_id)
+        .where(Registration.event_id == ev.id, Person.email == email)
+    ).first()
+    if has_reg:
+        try:
+            auth.request_otp(db, email, OTP_PURPOSE)
+        except AppError as e:
+            if e.code != "RATE_LIMITED":
+                raise
+            # Swallowed: a 429 only for registered emails would reveal who registered.
 
 
 def verify_otp(db: Session, email: str, code: str) -> str:

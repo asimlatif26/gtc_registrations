@@ -287,3 +287,15 @@ def test_attendee_code_check_character():
     assert codes.attendee_code_valid(c)
     assert not codes.attendee_code_valid(c.replace("00041", "00014"))  # swapped digits
     assert not codes.attendee_code_valid(c.replace("00041", "00042"))  # single typo
+
+
+def test_returning_student_sign_in_without_join_code(client, db_session, outbox):
+    ei, _ = make_institute(db_session)
+    register(client, outbox, ei, "back@fus.edu.pk", "35202-1111111-1", "E-1")
+    n = len(outbox)
+    # unknown email: same 204, no email sent (no enumeration)
+    assert client.post("/registrations/otp/request", json={"email": "nobody@x.pk"}).status_code == 204
+    assert len(outbox) == n
+    # registered email: also 204, even when rate limited (a 429 would reveal that this email registered)
+    for _ in range(2):
+        assert client.post("/registrations/otp/request", json={"email": "back@fus.edu.pk"}).status_code == 204

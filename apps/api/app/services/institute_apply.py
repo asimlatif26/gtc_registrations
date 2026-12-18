@@ -503,9 +503,10 @@ def approve(db: Session, ei_id: uuid.UUID, body: ApproveIn, admin: StaffUser, ip
         f"1. Set your password (link valid 7 days): {base}/staff/set-password#{setup_token}\n"
         f"   Username: {fp.official_email}\n"
         f"2. Share this registration link with your students: {join_link(ei.join_code)}\n"
-        f"   (join code {ei.join_code}). Student registration opens on 27 December.\n\n"
-        "Students must register with an email at your institute's domain(s): "
-        f"{', '.join(inst.email_domains) or 'none listed'}.",
+        f"   (join code {ei.join_code}). Student registration opens on 27 December.\n"
+        f"3. Review and approve your students at {base}/institute/login\n\n"
+        "Students may register with any email. Those using your institute's domain(s) "
+        f"({', '.join(inst.email_domains) or 'none listed'}) are marked as institutional in your list.",
     )
     # TODO(phase 3): issue the focal person's own card (no seat) once services/cards.py exists.
     return ei

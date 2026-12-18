@@ -70,6 +70,20 @@ With the API and portal running:
 
 `ENFORCE_APPLICATION_WINDOW=false` in `.env` lets the form work before applications open on 24 Dec.
 
+### Try student registration and the focal dashboard
+1. Load a demo institute (fake data, local only): `cd apps/api && uv run python -m app.scripts.seed_demo_institute --password 'pick-one' --seats 3`
+   It prints the student link and the focal login.
+2. Open the student link, register with any email (the code arrives in Mailpit), add a photo and a student ID card image
+   (JPEG/PNG), submit. `/me` shows the status.
+3. Sign in at http://localhost:3000/institute/login as the printed focal email, review the ID card and approve.
+
+`ENFORCE_REGISTRATION_WINDOW=false` in `.env` lets students register before 27 Dec.
+
+### Ports already taken?
+Put overrides in `infra/.env` (git-ignored), e.g. `GTC_PG_PORT=5433`, then point `DATABASE_URL` / `TEST_DATABASE_URL`
+in `apps/api/.env` and your shell at that port. For the API on another port: `uvicorn ... --port 8001` and
+`NEXT_PUBLIC_API_URL=http://localhost:8001` in `apps/web/.env.local`.
+
 ## 6. Gate app shell (optional)
 ```bash
 cd apps/scanner

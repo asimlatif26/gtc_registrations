@@ -1,6 +1,7 @@
 "use client";
 // Welcome-email link: /staff/set-password#<token>. The token is in the URL fragment, which browsers never send
 // to the server, so it can't end up in access logs (PROJECT_RULES.md rule 2).
+import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { api, ApiError } from "@/lib/client";
 import { Button, ErrorBox, Field, inputCls } from "@/components/ui";
@@ -26,7 +27,7 @@ export default function SetPassword() {
       <h1 className="text-2xl font-semibold">Set your password</h1>
       <ErrorBox message={error} />
       {done ? (
-        <p>Your password is set. You can sign in to the institute dashboard once it opens.</p>
+        <p>Your password is set. <Link className="text-green-800 underline" href="/institute/login">Sign in to your institute dashboard</Link>.</p>
       ) : !token ? (
         <p className="text-sm">Open this page from the link in your welcome email.</p>
       ) : (

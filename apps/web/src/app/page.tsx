@@ -2,7 +2,9 @@ import Link from "next/link";
 
 const sections = [
   { href: "/institute/apply", label: "Register your institute", note: "Opens 24 December" },
-  { href: "/join", label: "Student registration", note: "Use your institute's link, opens 27 December" },
+  { href: "/join", label: "Student registration", note: "Use your institute's link or join code, opens 27 December" },
+  { href: "/me", label: "My registration", note: "Students: check your status" },
+  { href: "/institute/login", label: "Focal person sign in", note: "Approve your students" },
   { href: "/verify", label: "Check a card", note: "Scan or paste a card code" },
 ];
 

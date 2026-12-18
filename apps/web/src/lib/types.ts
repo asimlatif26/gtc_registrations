@@ -75,3 +75,111 @@ export const STATUS_LABEL: Record<ApplicationStatus, string> = {
   rejected: "Not approved",
   suspended: "Suspended",
 };
+
+// --- Student registration (Phase 2) ------------------------------------------------------------------------------
+export type RegistrationStatus =
+  | "draft"
+  | "submitted"
+  | "waitlisted"
+  | "changes_requested"
+  | "approved"
+  | "rejected"
+  | "revoked"
+  | "withdrawn";
+
+export const REG_STATUS_LABEL: Record<RegistrationStatus, string> = {
+  draft: "Not submitted",
+  submitted: "Pending review",
+  waitlisted: "Waitlisted",
+  changes_requested: "Changes requested",
+  approved: "Approved",
+  rejected: "Not approved",
+  revoked: "Cancelled",
+  withdrawn: "Withdrawn",
+};
+
+export type JoinInfo = {
+  institute: string;
+  short_name: string;
+  colour_hex: string | null;
+  logo_url: string;
+  require_institutional_email: boolean;
+  email_domains: string[];
+};
+
+export type MyRegistration = {
+  id: string;
+  status: RegistrationStatus;
+  status_message: string;
+  institute: { name: string; short_name: string; colour_hex: string | null; logo_url: string | null };
+  email: string;
+  title: string | null;
+  full_name: string;
+  card_name: string | null;
+  gender: "female" | "male" | "other" | null;
+  nationality: string | null;
+  city: string | null;
+  id_type: "cnic" | "bform" | "passport";
+  id_masked: string;
+  mobile_last4: string;
+  enrollment_no: string | null;
+  department: string | null;
+  programme: string | null;
+  semester: string | null;
+  days: number[];
+  has_photo: boolean;
+  has_student_card: boolean;
+  institutional_email_verified: boolean;
+  review_note: string | null;
+  editable: boolean;
+  submitted_at: string | null;
+};
+
+export type FocalOverview = {
+  institute: { name: string; short_name: string; colour_hex: string | null };
+  seat_quota: number;
+  seats_used: number;
+  seats_left: number;
+  counts: Record<RegistrationStatus, number>;
+  join_code: string | null;
+  join_link: string | null;
+  require_institutional_email: boolean;
+  email_domains: string[];
+  approval_closes_at: string | null;
+};
+
+export type FocalRow = {
+  id: string;
+  status: RegistrationStatus;
+  full_name: string;
+  email: string;
+  enrollment_no: string | null;
+  department: string | null;
+  programme: string | null;
+  semester: string | null;
+  days: number[];
+  institutional_email_verified: boolean;
+  has_photo: boolean;
+  has_student_card: boolean;
+  attendee_code: string | null;
+  submitted_at: string | null;
+  waitlisted_at: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  handed_over_at: string | null;
+};
+
+export type FocalDetail = FocalRow & {
+  title: string | null;
+  gender: string | null;
+  city: string | null;
+  id_type: string;
+  id_masked: string;
+  mobile_last4: string;
+};
+
+export const EVENT_DAYS = [
+  { n: 1, label: "Tue 19 Jan" },
+  { n: 2, label: "Wed 20 Jan" },
+  { n: 3, label: "Thu 21 Jan" },
+];

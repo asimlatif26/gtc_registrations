@@ -7,8 +7,10 @@ from app.models import IdType
 
 
 class RegistrantOtpRequest(BaseModel):
+    """With join_code: a new student. Without: a returning student signing in to /me."""
+
     email: EmailStr
-    join_code: str = Field(min_length=4, max_length=12)
+    join_code: str | None = Field(default=None, min_length=4, max_length=12)
 
 
 class RegistrantOtpVerify(BaseModel):

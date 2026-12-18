@@ -13,10 +13,19 @@ export class ApiError extends Error {
   }
 }
 
-type Auth = { admin?: boolean; application?: boolean };
+export type Auth = { admin?: boolean; application?: boolean; registrant?: boolean; focal?: boolean };
 
 const APP_TOKEN = "gtc.applicationToken";
 const ADMIN_TOKEN = "gtc.adminToken";
+const REGISTRANT_TOKEN = "gtc.registrantToken";
+const FOCAL_TOKEN = "gtc.focalToken";
+
+function store(key: string) {
+  return {
+    get: () => (typeof window === "undefined" ? null : sessionStorage.getItem(key)),
+    set: (t: string | null) => (t ? sessionStorage.setItem(key, t) : sessionStorage.removeItem(key)),
+  };
+}
 
 // sessionStorage: cleared when the tab closes; tokens are never put in URLs (PROJECT_RULES.md rule 2).
 export const tokens = {
@@ -24,6 +33,10 @@ export const tokens = {
   setApplication: (t: string | null) => (t ? sessionStorage.setItem(APP_TOKEN, t) : sessionStorage.removeItem(APP_TOKEN)),
   admin: () => (typeof window === "undefined" ? null : sessionStorage.getItem(ADMIN_TOKEN)),
   setAdmin: (t: string | null) => (t ? sessionStorage.setItem(ADMIN_TOKEN, t) : sessionStorage.removeItem(ADMIN_TOKEN)),
+  registrant: store(REGISTRANT_TOKEN).get,
+  setRegistrant: store(REGISTRANT_TOKEN).set,
+  focal: store(FOCAL_TOKEN).get,
+  setFocal: store(FOCAL_TOKEN).set,
 };
 
 function headers(auth: Auth, json: boolean): HeadersInit {
@@ -31,6 +44,8 @@ function headers(auth: Auth, json: boolean): HeadersInit {
   if (json) h["Content-Type"] = "application/json";
   if (auth.admin && tokens.admin()) h["Authorization"] = `Bearer ${tokens.admin()}`;
   if (auth.application && tokens.application()) h["X-Application-Token"] = tokens.application()!;
+  if (auth.registrant && tokens.registrant()) h["X-Registrant-Token"] = tokens.registrant()!;
+  if (auth.focal && tokens.focal()) h["Authorization"] = `Bearer ${tokens.focal()}`;
   return h;
 }
 

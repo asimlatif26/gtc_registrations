@@ -54,9 +54,9 @@ Web
 - [x] (P1) Admin: institute applications queue, approve dialog (quota, colour picker with ΔE warnings)
 
 ## Phase 2 — Registration + focal approval (22–27 Dec) → M2
-- [~] (P1) `/join/{code}`; institutional-email domain check at OTP step (admin can switch off per institute); student form; deadline enforcement — API done + tests (`routers/registrant.py`, `services/registration.py`); web pages to do
-- [~] (P1) Student ID card upload (image/PDF → re-encoded) + enrollment number (unique per institute) — images re-encoded + AES-GCM encrypted, enrollment unique (partial index); PDF not accepted yet (OPEN_QUESTIONS)
-- [~] (P1) Focal dashboard: Overview (seats, link, poster), Pending (with ID card viewer), Approved, Waitlist, Profile — API done (`routers/focal.py`); web pages, poster and profile to do
+- [~] (P1) `/join/{code}`; institutional-email domain check at OTP step (admin can switch off per institute); student form; deadline enforcement — API + web (`/join`, `/join/[code]`, `/me`) done; browser-tested end to end
+- [x] (P1) Student ID card upload (JPEG/PNG only, DECISIONS Q2 → re-encoded + AES-GCM encrypted) + enrollment number (unique per institute)
+- [~] (P1) Focal dashboard: Overview (seats, link, poster), Pending (with ID card viewer), Approved, Waitlist, Profile — API + web `/institute` (overview, link, Pending with ID card viewer, Approved, Waitlist, bulk approve) done; printable poster and Profile tab to do
 - [x] (P1) Seat-limited approval for **students only** (default 50) with row lock; bulk approve; waitlist auto-promotion (back to Pending, focal approves)
 - [ ] (P1) Seat requests (focal → admin)
 - [ ] (P1) Admin seat dashboard (all institutes: quota, used, pending, waitlist)
