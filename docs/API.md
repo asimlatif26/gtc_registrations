@@ -82,7 +82,9 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 | GET | `/admin/dashboard` · `/admin/audit` · `/admin/staff` | |
 
 ## Desk and gate
-Desk: `/desk/roster`, `/desk/lookup`, `/desk/walk-ins` (admin approves), `/desk/handovers`, `POST /desk/slips/bind` `{slip_token, registration_id, days, reason}` (DESK_OPERATIONS.md).
+Desk (built): `GET /desk/lookup?q=` (CNIC via HMAC, code, enrollment, name, or scanned QR), `POST /desk/handovers/{id}`,
+`POST /desk/slips/bind` `{slip_token | serial, registration_id, days, reason}`, `POST /desk/walk-ins` (+ `/photo`, `/student-card`),
+`GET /desk/institutes`; admin: `GET /admin/walk-ins`, `POST /admin/walk-ins/{id}/approve`. Desk sees masked email/phone.
 Gate: `GET /verify/slips?since=` (bindings), `POST /verify/slips/check` (online check).
 Gate (built): `GET /verify/me`, `POST /verify/check` `{token}|{code}` (online verdict + full details + today's entries),
 `POST /verify/entries` (batch, idempotent by `client_id`; `manual_override` needs a supervisor + reason),

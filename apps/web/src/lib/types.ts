@@ -294,3 +294,27 @@ export type GateCheck = {
   entries_today: { at: string; result: string }[];
   suggested_result: string;
 };
+
+export type DeskRow = {
+  id: string;
+  status: RegistrationStatus;
+  status_label: string;
+  category: "ST" | "FP";
+  source: "online" | "onsite" | "admin";
+  full_name: string;
+  email: string;
+  phone: string | null;
+  id_masked: string;
+  institute: string;
+  institute_name: string;
+  enrollment_no: string | null;
+  attendee_code: string | null;
+  days: number;
+  card_version: number | null;
+  printed: boolean;
+  handed_over_at: string | null;
+  handed_over_method: string | null;
+  slip: { serial: string; valid_days: number; reason: string } | null;
+  focal_person: { name: string; phone: string | null };
+  has_photo: boolean;
+};

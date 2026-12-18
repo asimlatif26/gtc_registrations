@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings, get_settings
 from app.errors import AppError, app_error_handler, validation_error_handler
-from app.routers import admin_institutes, admin_ops, focal, gate, health, institute_apply, public, registrant
+from app.routers import admin_institutes, admin_ops, desk, focal, gate, health, institute_apply, public, registrant
 from app.services.keyring import get_keyring
 
 
@@ -44,5 +44,6 @@ app.include_router(registrant.router)
 app.include_router(focal.router)
 app.include_router(admin_ops.router)
 app.include_router(gate.router)
+app.include_router(desk.router)
 app.add_exception_handler(AppError, app_error_handler)
 app.add_exception_handler(RequestValidationError, validation_error_handler)

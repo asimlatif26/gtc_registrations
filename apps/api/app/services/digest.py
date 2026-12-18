@@ -63,6 +63,7 @@ def send_pending_digests(db: Session, now: datetime | None = None) -> int:
             "\n".join(lines),
         )
         audit.log(db, "digest.sent", "event_institute", ei.id, data={"pending": c["submitted"]})
+        db.flush()  # the once-a-day check must see this within the same transaction
         sent += 1
     return sent
 
@@ -103,5 +104,6 @@ def send_handover_reminders(db: Session, now: datetime | None = None) -> int:
             f"each hand-over in your dashboard: {base}/institute/handover",
         )
         audit.log(db, "handover.reminder", "event_institute", ei.id, data={"missing": missing})
+        db.flush()
         sent += 1
     return sent

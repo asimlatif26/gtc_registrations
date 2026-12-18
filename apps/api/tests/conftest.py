@@ -40,7 +40,10 @@ def db_engine():
 def db_session(db_engine) -> Iterator[Session]:
     connection = db_engine.connect()
     transaction = connection.begin()
-    session = Session(bind=connection, join_transaction_mode="create_savepoint")
+    # Same session settings as the app (app/db.py: autoflush=False), so tests can't hide missing flushes.
+    session = Session(
+        bind=connection, join_transaction_mode="create_savepoint", autoflush=False, expire_on_commit=False
+    )
     try:
         yield session
     finally:

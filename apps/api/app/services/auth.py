@@ -64,6 +64,7 @@ def request_otp(db: Session, email: str, purpose: str) -> None:
             created_at=_now(),
         )
     )
+    db.flush()  # later rate-limit counts in the same transaction must see this code
     notify.send_email(
         email, "Your GTC 2027 verification code", f"Your code is {code}. It expires in {s.otp_ttl_minutes} minutes."
     )
@@ -135,6 +136,7 @@ def login(db: Session, username: str, password: str) -> str:
     user.locked_until = None
     token = secrets.token_urlsafe(32)
     db.add(StaffSession(staff_user_id=user.id, token_hash=sha256(token), expires_at=_now() + SESSION_TTL))
+    db.flush()  # counter reset + session visible to later queries in this transaction (no autoflush)
     return token
 
 
