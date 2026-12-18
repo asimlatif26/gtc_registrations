@@ -1,0 +1,30 @@
+# Secrets: signing keys and env files never go in git (PROJECT_RULES.md §5.7, SECURITY_PRIVACY.md)
+keys/*
+!keys/README.md
+*.ed25519
+*.pem
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+.next/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+next-env.d.ts
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

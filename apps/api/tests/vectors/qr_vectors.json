@@ -1,0 +1,58 @@
+{
+  "note": "Test-only key with a public seed. Never trust kid gtctest in a deployment.",
+  "now": 1800331200,
+  "keys": [
+    {
+      "kid": "gtctest",
+      "alg": "Ed25519",
+      "public_key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+    }
+  ],
+  "cases": [
+    {
+      "name": "valid_card",
+      "token": "GTC1.qWFjcUdUQzI3LVFBVS0wMDA0MS1LYWQHYWdiU1RhaRprNKvwYWtnZ3RjdGVzdGFzY1FBVWF0bHEzWnI4eFAwYUwyd2F2AWF4GmtSVbA.hintI_rRRZjvC0xEMN-lkaSI_fJdXbvEAZwg8mg5Zrrg4Sua6hcyf5A5XNCVf_mvGU5MPzsWFpJ8Q-HO5rTNBw",
+      "expect": "ok"
+    },
+    {
+      "name": "valid_slip",
+      "token": "GTS1.pGFrZ2d0Y3Rlc3RhbmZTLTAxNDJhdGxTeDgxa1BxMFp0WXdheBprUlWw._TbD7I-zl2gBr7LNfNW7Ak3OeAk3a4Oxk7CaF_zDDaI8_0Wj-zUNYSmSQHFxvpxozpp6RtrIFWDd10FyaWOPAQ",
+      "expect": "ok"
+    },
+    {
+      "name": "flipped_payload_byte",
+      "token": "GTC1.qWFjcUdUQzI3LVFBVS0wMDA0MS1LYWQHYWdiU1RhaRprNKvwYWtAZ3RjdGVzdGFzY1FBVWF0bHEzWnI4eFAwYUwyd2F2AWF4GmtSVbA.hintI_rRRZjvC0xEMN-lkaSI_fJdXbvEAZwg8mg5Zrrg4Sua6hcyf5A5XNCVf_mvGU5MPzsWFpJ8Q-HO5rTNBw",
+      "expect": "forged"
+    },
+    {
+      "name": "flipped_signature_byte",
+      "token": "GTC1.qWFjcUdUQzI3LVFBVS0wMDA0MS1LYWQHYWdiU1RhaRprNKvwYWtnZ3RjdGVzdGFzY1FBVWF0bHEzWnI4eFAwYUwyd2F2AWF4GmtSVbA.hintI_rRRZjvC0xEMN-lkaSI_fJdXbvEAZwg8mg5ZrrA4Sua6hcyf5A5XNCVf_mvGU5MPzsWFpJ8Q-HO5rTNBw",
+      "expect": "forged"
+    },
+    {
+      "name": "unknown_key",
+      "token": "GTC1.qWFjcUdUQzI3LVFBVS0wMDA0MS1LYWQHYWdiU1RhaRprNKvwYWtoZ3Rjb3RoZXJhc2NRQVVhdGxxM1pyOHhQMGFMMndhdgFheBprUlWw.UNGGrrSXgesNSZgKM_AOhcve6rmrP0DZGuClDBoGLaalqlBVVS_miX9C9yiLXlgp_8mW5nzTbzBtMggk7fWSAQ",
+      "expect": "unknown_issuer"
+    },
+    {
+      "name": "expired",
+      "token": "GTC1.qWFjcUdUQzI3LVFBVS0wMDA0MS1LYWQHYWdiU1RhaRprNKvwYWtnZ3RjdGVzdGFzY1FBVWF0bHEzWnI4eFAwYUwyd2F2AWF4Gms27IA.mTVJQCJNowJAG4sRt7GiN3rnHrPzOgrEnrE3bfmPBA-aj03zcR6s6p-vauJQn2FAwIv86Xz85k1d6pp44tXjDw",
+      "expect": "expired"
+    },
+    {
+      "name": "slip_tag_on_card_payload",
+      "token": "GTS1.qWFjcUdUQzI3LVFBVS0wMDA0MS1LYWQHYWdiU1RhaRprNKvwYWtnZ3RjdGVzdGFzY1FBVWF0bHEzWnI4eFAwYUwyd2F2AWF4GmtSVbA.hintI_rRRZjvC0xEMN-lkaSI_fJdXbvEAZwg8mg5Zrrg4Sua6hcyf5A5XNCVf_mvGU5MPzsWFpJ8Q-HO5rTNBw",
+      "expect": "forged"
+    },
+    {
+      "name": "not_ours_plain_text",
+      "token": "https://example.org/hello",
+      "expect": "not_ours"
+    },
+    {
+      "name": "not_ours_two_parts",
+      "token": "GTC1.abc",
+      "expect": "not_ours"
+    }
+  ]
+}

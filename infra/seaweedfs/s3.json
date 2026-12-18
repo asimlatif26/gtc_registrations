@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "gtc-local",
+      "credentials": [{ "accessKey": "gtc-local", "secretKey": "gtc-local-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

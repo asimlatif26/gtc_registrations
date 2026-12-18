@@ -1,0 +1,85 @@
+# API.md — Endpoint overview
+
+Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or staff/focal bearer token. `/docs` has full detail.
+
+## Public
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/event` | Active event, deadlines, open/closed flags |
+| GET | `/institutes/catalog?q=` | Pre-loaded institute names for the application form |
+| GET | `/join/{code}` | Institute name, logo, colour for a join code (404 if invalid/closed) |
+| POST | `/auth/otp/request` · `/auth/otp/verify` | Email OTP |
+| GET | `/public/keys` | QR public keys |
+| POST | `/public/verify` | `{token}` or `{code}` → validity only |
+
+## Institute application
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/institute-applications` | Create (institute + focal person details) |
+| POST | `/institute-applications/{id}/logo` | Upload logo → processed preview + colour swatches |
+| POST | `/institute-applications/{id}/photo` | Focal person photo |
+| POST | `/institute-applications/{id}/submit` | Submit to admin |
+
+## Registrant
+| Method | Path | Purpose |
+|---|---|---|
+| GET/PATCH | `/me/profile` | Reusable profile |
+| POST | `/me/registrations` | `{join_code}` — students only |
+| GET/PATCH | `/me/registrations/current` | Status / edit while allowed |
+| POST | `/me/photo` | Upload + crop |
+| POST | `/me/student-card` | Student ID card image (required for students) |
+| POST | `/me/registrations/current/submit` · `/withdraw` | |
+| POST | `/auth/otp/request` | For students: rejects emails outside the institute's domains (`EMAIL_DOMAIN_NOT_ALLOWED`) |
+
+## Focal person (`/focal/*` — always scoped to own institute server-side)
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/focal/overview` | Seats, counts, join code/link |
+| POST | `/focal/join-code/rotate` | New join code |
+| GET | `/focal/registrations?status=` | Pending / approved / waitlisted / rejected |
+| GET | `/focal/registrations/{id}` | Detail (masked CNIC; audit-logged) |
+| POST | `/focal/registrations/{id}/approve` | `409 NO_SEATS_LEFT` if full |
+| POST | `/focal/registrations/bulk-approve` | `{ids}` → approves up to seats left, reports the rest |
+| POST | `/focal/registrations/{id}/reject` · `/request-changes` · `/waitlist` · `/revoke` | |
+| POST | `/focal/registrations/{id}/reissue-request` | Ask admin to re-issue |
+| POST | `/focal/print-jobs` | `{layout, selection, ids?, sort}` → job |
+| GET | `/focal/print-jobs` · `/{id}` | Status + file link |
+| GET | `/focal/registrations/{id}/student-card` | View student ID card image (audit-logged) |
+| POST | `/focal/handovers` | `{ids}` or `{token}` (scanned) — required step |
+| GET | `/focal/handovers/pending` | Approved cards not yet handed over |
+| GET/PATCH | `/focal/institute` | Profile: address, phone, logo, email domains |
+| POST | `/focal/seat-requests` | `{extra, reason}` |
+| GET | `/focal/exports/students.xlsx` | Own students, **no CNIC** |
+
+## Admin
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/admin/institute-applications` | Queue |
+| POST | `/admin/institute-applications/{id}/approve` | `{seat_quota, colour_hex}` |
+| POST | `/admin/institute-applications/{id}/reject` · `/request-changes` | |
+| GET | `/admin/institutes` | All with quota/used/pending/waitlist/printed |
+| PATCH | `/admin/institutes/{id}/seats` | `{seat_quota}` (≥ used) |
+| PATCH | `/admin/institutes/{id}/colour` | |
+| POST | `/admin/institutes/{id}/replace-focal` · `/suspend` | |
+| GET/POST | `/admin/seat-requests` · `/{id}/decide` | |
+| GET | `/admin/registrations` | All, filters incl. institute and route |
+| POST | `/admin/registrations/{id}/approve` · `/reject` · `/reissue` · `/revoke` | Admin override on any route |
+| POST | `/admin/walk-ins/{id}/approve` | Approve a desk walk-in (S5) |
+| POST | `/admin/print-jobs` | Any institute's cards, on request |
+| POST | `/admin/slips/generate` | `{count}` → blank slip PDF (4 × A6 per A4) |
+| POST | `/admin/slips/void` | Void slips (bulk or single) |
+| PATCH | `/admin/institutes/{id}/email-rule` | Switch institutional-email requirement on/off |
+| GET | `/admin/exports/security.xlsx` | Super-admin, logged, password-protected |
+| GET | `/admin/reports/institutes.xlsx` | Seats, approved, printed, handed over, entered |
+| GET | `/admin/reports/handover` | Not-yet-handed-over per institute |
+| GET | `/admin/dashboard` · `/admin/audit` · `/admin/staff` | |
+
+## Desk and gate
+Desk: `/desk/roster`, `/desk/lookup`, `/desk/walk-ins` (admin approves), `/desk/handovers`, `POST /desk/slips/bind` `{slip_token, registration_id, days, reason}` (DESK_OPERATIONS.md).
+Gate: `GET /verify/slips?since=` (bindings), `POST /verify/slips/check` (online check).
+Gate: see VERIFIER_APP.md §8. Web backup scanner `/gate` uses the same `/verify/*` endpoints.
+
+## Errors
+`{ "error": { "code": "...", "message": "...", "fields": {...} } }` — codes include `VALIDATION`, `DUPLICATE_ID`,
+`INVALID_JOIN_CODE`, `INSTITUTE_HAS_FOCAL`, `NO_SEATS_LEFT`, `QUOTA_BELOW_USED`, `REGISTRATION_CLOSED`,
+`APPROVAL_CLOSED`, `EMAIL_DOMAIN_NOT_ALLOWED`, `DUPLICATE_ENROLLMENT`, `PHOTO_REJECTED`, `LOGO_REJECTED`, `NOT_EDITABLE`, `RATE_LIMITED`, `FORBIDDEN`, `NOT_FOUND`.

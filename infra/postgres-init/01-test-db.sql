@@ -1,0 +1,1 @@
+CREATE DATABASE gtc_test OWNER gtc;

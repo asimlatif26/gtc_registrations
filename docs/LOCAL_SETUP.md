@@ -1,0 +1,90 @@
+# LOCAL_SETUP.md — Run and test on your own machine
+
+Development is local only (DECISIONS I5). This gets the API, portal and gate app shell running against local
+PostgreSQL, Redis, S3-compatible storage and an email catcher.
+
+## 1. Install once
+| Tool | Version | Check |
+|---|---|---|
+| Git | any recent | `git --version` |
+| Docker Desktop (or Docker Engine + compose) | 24+ | `docker compose version` |
+| uv (Python manager; installs Python 3.12 for you) | 0.5+ | `uv --version` |
+| Node.js | 22 LTS | `node --version` |
+| pnpm | 10 | `corepack enable && pnpm --version` |
+| Expo Go app on an Android phone, or Android Studio emulator | optional | only for the gate app |
+
+On Windows, use WSL2 (Ubuntu) for everything below.
+
+## 2. Get the code
+You receive `gtc.bundle` (a complete git repository in one file):
+```bash
+git clone gtc.bundle gtc
+cd gtc
+git log --oneline          # history is there; commit locally as you work
+```
+To take a newer bundle later: `git pull /path/to/new/gtc.bundle main`.
+
+## 3. Start the local services
+```bash
+docker compose -f infra/docker-compose.yml up -d
+docker compose -f infra/docker-compose.yml ps        # postgres, redis, s3, mail all "running"
+```
+| Service | Address | Notes |
+|---|---|---|
+| PostgreSQL 16 | localhost:5432 | user/pass/db `gtc`/`gtc`/`gtc`; test db `gtc_test` |
+| Redis 7 | localhost:6379 | |
+| S3 storage (SeaweedFS) | http://localhost:8333 | keys `gtc-local` / `gtc-local-secret` |
+| Mailpit (email catcher) | http://localhost:8025 | every email the system sends lands here |
+
+## 4. API
+```bash
+cd apps/api
+cp ../../.env.example .env
+uv sync
+uv run python -m app.scripts.gen_signing_key --kid gtclocal --out-dir ../../keys   # your own local key
+uv run alembic upgrade head
+uv run python -m app.scripts.init_storage      # creates the two buckets
+uv run python -m app.scripts.send_test_email   # then look at http://localhost:8025
+uv run uvicorn app.main:app --reload
+```
+Check: http://localhost:8000/health → `{"status":"ok"}`, http://localhost:8000/public/keys → your `gtclocal` key,
+http://localhost:8000/docs → API docs.
+
+## 5. Web portal
+```bash
+cd apps/web
+cp .env.example .env.local
+pnpm install
+pnpm dev
+```
+Open http://localhost:3000 and http://localhost:3000/verify (should list `gtclocal` while the API is running).
+
+## 6. Gate app shell (optional)
+```bash
+cd apps/scanner
+pnpm install
+pnpm start          # scan the QR with Expo Go, or press "a" for the emulator
+```
+The emulator reaches your laptop's API at 10.0.2.2:8000 (the default). On a real phone, set `expo.extra.apiUrl`
+in `app.json` to your laptop's LAN address, e.g. `http://192.168.1.20:8000`, and run the API with
+`uv run uvicorn app.main:app --host 0.0.0.0`.
+
+## 7. Run all checks
+```bash
+./scripts/check.sh            # API lint + tests, web lint + typecheck + build, gate app typecheck + bundle
+./scripts/check.sh api        # just one part
+```
+API tests need the docker services running (they use the `gtc_test` database and reset it each run).
+
+## 8. Signing keys
+- `keys/` is git-ignored. Each developer makes their own `gtclocal` key; never share it or put it in git.
+- The production key `gtc27a` is generated **on the production API server only**, once hosting is chosen:
+  `uv run python -m app.scripts.gen_signing_key --kid gtc27a --out-dir /etc/gtc/keys`, then `chmod 600`, then two
+  encrypted offline backups held by two different organizers. Outside `local`, the API refuses to start without a key
+  or with a key file readable by other users.
+- `apps/api/tests/vectors/qr_vectors.json` uses a test key with a public seed (`gtctest`). It is for tests only.
+
+## 9. Reset everything
+```bash
+docker compose -f infra/docker-compose.yml down -v   # deletes local database and storage
+```
