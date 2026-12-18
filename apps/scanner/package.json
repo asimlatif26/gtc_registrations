@@ -3,8 +3,13 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@noble/ed25519": "2.3.0",
+    "@noble/hashes": "1.8.0",
     "expo": "~58.1.4",
+    "expo-camera": "~58.0.15",
     "expo-constants": "~58.0.16",
+    "expo-secure-store": "~58.0.4",
+    "expo-sqlite": "~58.0.19",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
     "react-native": "0.88.2"
@@ -17,7 +22,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "typecheck": "tsc --noEmit",
-    "export:android": "expo export --platform android --output-dir dist"
+    "export:android": "expo export --platform android --output-dir dist",
+    "test": "node --experimental-strip-types --no-warnings --test test/verify.test.mjs"
   },
   "private": true,
   "packageManager": "pnpm@10.28.0"

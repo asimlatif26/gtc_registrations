@@ -55,3 +55,6 @@ Not done yet in this slice (tracked in PLAN.md): staff TOTP (password only for n
 - 🟢 /verify doesn't tell "revoked" apart from "expired" or "voided slip": all show "This card is not valid" (spec: same-shaped responses).
 - 🟠 Gate/desk/admin login is password only for now; the spec asks for TOTP on staff accounts (SECURITY_PRIVACY §2). Add before the event, or accept password + 5-try lockout for the 3 days?
 - 🟢 At /gate, "Admit" is offered only on GREEN; AMBER/RED need a supervisor override with a reason (logged).
+- 🟠 Gate app APK: needs either Android Studio's SDK on a build machine or an Expo (EAS) account for a cloud build. Which? The app code and JS bundle are ready.
+- 🟠 Gate app stores thumbnails in the app's private SQLite (Android sandbox) without an extra encryption layer; the session token is in the Android Keystore. Spec asks for encrypted thumbnails: add before the event or accept sandbox-only for 3 days?
+- 🟢 The gate app wipes all attendee data on sign-out, when the account is deactivated (lost phone), and after 21 Jan.

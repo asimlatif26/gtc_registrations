@@ -76,11 +76,11 @@ Web
 - [x] (P1) Blank paper slip generator (signed `GTS1` QRs, serials, A6 × 4 per A4 PDF); organizers print stock by 16 Jan (`/admin/slips`)
 
 ## Phase 4 — Event-day tools (30 Dec – 8 Jan) → M4
-- [ ] (P1) Gate Android app (VERIFIER_APP.md): login, offline roster with full details + thumbnails, scan → verdict → entry, re-entry silent allow, sync, APK
+- [~] (P1) Gate Android app (VERIFIER_APP.md): login, offline roster with full details + thumbnails, scan → verdict → entry, re-entry silent allow, sync, APK — app code done (offline verifier tested against the server's QR vectors); APK build needs the Android SDK or Expo EAS (not on this machine)
 - [x] (P1) Web `/gate` backup scanner (shares verification code with `/verify`) — camera/code, photo + full details, admit/deny logged, supervisor override with reason; `/admin/staff` for gate/desk accounts
 - [x] (P1) Public verify page (PUBLIC_VERIFY.md) — scan or code, steps 1–7, no personal data, 20/IP/hour (Redis); CAPTCHA after 5 still to do
 - [x] (P1) Help desk console (DESK_OPERATIONS.md): lookup, desk hand-over, walk-in entry → admin approval, **slip binding by scan** (`/desk`, `/admin/walk-ins`; offline cache not built — desk runs online on mobile data, E3)
-- [ ] (P1) Gate app: slip verification + binding sync + "Check online"
+- [x] (P1) Gate app: slip verification + binding sync + "Check online"
 - [x] (P1) Security Excel export (SECURITY_PRIVACY.md §4) — super admin, encrypted .xlsx, password shown once, one download (`/admin/exports`); focal students export without IDs
 
 ## Phase 5 — Close and prepare (10–18 Jan) → M5–M8

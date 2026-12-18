@@ -25,10 +25,11 @@ web() {
 }
 
 scanner() {
-  echo "== Scanner: typecheck, Android bundle"
+  echo "== Scanner: typecheck, verifier tests (shared QR vectors), Android bundle"
   cd "$ROOT/apps/scanner"
   pnpm install --frozen-lockfile
   pnpm typecheck
+  pnpm test
   EXPO_OFFLINE=1 pnpm export:android >/dev/null
   rm -rf dist
 }
