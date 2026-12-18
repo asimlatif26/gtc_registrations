@@ -12,7 +12,7 @@ api() {
   uv sync --frozen
   uv run ruff check .
   uv run ruff format --check .
-  uv run pytest -q
+  REQUIRE_TEST_DB=1 uv run pytest -q
 }
 
 web() {

@@ -23,7 +23,10 @@ def db_engine():
     try:
         engine.connect().close()
     except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"test database not reachable ({type(exc).__name__}); start infra/docker-compose.yml")
+        msg = f"test database not reachable ({type(exc).__name__}); start infra/docker-compose.yml"
+        if os.environ.get("REQUIRE_TEST_DB") == "1":  # set by scripts/check.sh and CI: never pass by skipping
+            pytest.fail(msg, pytrace=False)
+        pytest.skip(msg)
     cfg = Config(str(API_DIR / "alembic.ini"))
     cfg.set_main_option("script_location", str(API_DIR / "alembic"))
     cfg.attributes["database_url"] = TEST_DATABASE_URL
