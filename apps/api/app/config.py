@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     id_hmac_key_b64: str = "ZGV2LW9ubHktaWQtaG1hYy1rZXktMzItYnl0ZXMhISE="
     # Signs the short-lived token an institute applicant gets after email OTP.
     app_token_secret: str = "dev-only-app-token-secret"  # noqa: S105 - local default only
+    # Student ID card images (rule 1): AES-256-GCM key, 32 bytes base64. Default refused outside local/test.
+    doc_enc_key_b64: str = "ZGV2LW9ubHktZG9jLWVuYy1rZXktMzItYnl0ZXMhISE="
     otp_ttl_minutes: int = 10
     otp_max_attempts: int = 5
 
@@ -49,6 +51,8 @@ class Settings(BaseSettings):
     default_seat_quota: int = 50
     # Set false locally to try the application form before event.institute_applications_open_at (24 Dec PKT).
     enforce_application_window: bool = True
+    # Set false locally to try student registration before event.registration_opens_at (27 Dec PKT).
+    enforce_registration_window: bool = True
 
     @property
     def is_production(self) -> bool:

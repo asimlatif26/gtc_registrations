@@ -35,3 +35,11 @@ Not done yet in this slice (tracked in PLAN.md): staff TOTP (password only for n
 
 ## Card front layout (18 Dec, photo moved to centre)
 - 🟢 Photo centred; institute logo in a white 8 × 8 mm chip in the colour band next to the short name (CARD_DESIGN.md §3). **Approved 18 Dec** from rendered previews (front + back, official CDA/HEC/QAU logos). Still to confirm: real lost-and-found phone numbers, verify domain.
+
+## Student registration (built 18 Dec, guesses to confirm)
+- 🟠 Email domains match **exactly**: a student at `stu.qau.edu.pk` is accepted only if that subdomain is listed too. OK, or accept any subdomain of a listed domain?
+- 🟠 Student ID card: JPEG/PNG only for now (re-encoded, then encrypted). PDF scans are rejected until a PDF renderer is added. Needed?
+- 🟢 When a seat frees, the earliest waitlisted student goes back to **Pending** for the focal person to approve (nobody is approved automatically), per the status machine.
+- 🟢 The student's sign-in from the email code lasts 6 hours; after that they ask for a new code.
+- 🟢 Attendee code check character is Luhn mod 36, so the docs' example `GTC27-QAU-00041-K` is really `GTC27-QAU-00041-X`.
+- 🟢 A focal person can't also register as a student.

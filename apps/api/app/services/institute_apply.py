@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import io
 import uuid
 from datetime import UTC, datetime
 
-from PIL import Image, ImageOps
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -28,6 +26,7 @@ from app.models import (
 from app.models import EventInstituteStatus as S
 from app.schemas.institutes import ApplicationIn, ApproveIn
 from app.services import audit, auth, cnic, codes, institute_colour, institute_logo, notify, seats, storage
+from app.services import photo as photo_svc
 
 EDITABLE = {S.draft, S.changes_requested}
 OPEN_STATES = {S.draft, S.applied, S.changes_requested, S.approved}
@@ -365,34 +364,16 @@ def choose_colour(db: Session, ei_id: uuid.UUID, hex_colour: str, email: str) ->
 
 
 def upload_photo(db: Session, ei_id: uuid.UUID, data: bytes, email: str, ip=None) -> None:
-    """Focal person photo: re-encode, strip EXIF, crop 4:5 to 600x750. Face/blur checks come with services/photo.py."""
+    """Focal person photo, processed by services/photo.py."""
     ei = get_for_applicant(db, ei_id, email, lock=True)
     if ei.status not in EDITABLE:
         raise AppError("NOT_EDITABLE", "This application can no longer be changed.", 409)
-    if len(data) > 8 * 1024 * 1024:
-        raise AppError("PHOTO_REJECTED", "The photo is larger than 8 MB.", 422)
-    try:
-        Image.MAX_IMAGE_PIXELS = 40_000_000
-        img = Image.open(io.BytesIO(data))
-        if img.format not in {"JPEG", "PNG", "WEBP"}:
-            raise ValueError
-        img = ImageOps.exif_transpose(img).convert("RGB")
-    except Exception as e:
-        raise AppError("PHOTO_REJECTED", "Please upload a JPEG or PNG photo.", 422) from e
-    if min(img.size) < 300:
-        raise AppError("PHOTO_REJECTED", "The photo is too small. Use one at least 600 px tall.", 422)
-    processed = ImageOps.fit(img, (600, 750), Image.LANCZOS, centering=(0.5, 0.4))
-    thumb = processed.resize((200, 250), Image.LANCZOS)
-    bufs = []
-    for im in (processed, thumb):
-        b = io.BytesIO()
-        im.save(b, "JPEG", quality=88)
-        bufs.append(b.getvalue())
+    pp = photo_svc.process_photo(data)
     person = db.get(Person, ei.focal_person.person_id)
     photo = Photo(
         person_id=person.id,
-        processed_key=storage.put("photos", bufs[0], "jpg"),
-        thumb_key=storage.put("photos", bufs[1], "jpg"),
+        processed_key=storage.put("photos", pp.processed, "jpg"),
+        thumb_key=storage.put("photos", pp.thumb, "jpg"),
         status="accepted",
         taken_via="upload",
     )

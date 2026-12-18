@@ -27,3 +27,9 @@ def require_admin(user: StaffUser = Depends(current_staff)) -> StaffUser:
     if user.role not in (StaffRole.admin, StaffRole.super_admin):
         raise AppError("FORBIDDEN", "Admins only.", 403)
     return user
+
+
+def require_focal(user: StaffUser = Depends(current_staff)) -> StaffUser:
+    if user.role != StaffRole.focal_person:
+        raise AppError("FORBIDDEN", "Focal persons only.", 403)
+    return user

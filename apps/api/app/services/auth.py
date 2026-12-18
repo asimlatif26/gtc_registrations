@@ -87,22 +87,23 @@ def verify_otp(db: Session, email: str, purpose: str, code: str) -> None:
 
 
 # --- Application token (proves the applicant verified their email) ---------------------------------------------
-def make_app_token(email: str) -> str:
+def make_app_token(email: str, purpose: str = "apply") -> str:
+    """Purpose-scoped: an institute applicant's token ("apply") is not a student's ("registrant"), and vice versa."""
     payload = base64.urlsafe_b64encode(
-        json.dumps({"e": email.lower(), "x": int(time.time()) + APP_TOKEN_TTL_S}).encode()
+        json.dumps({"e": email.lower(), "p": purpose, "x": int(time.time()) + APP_TOKEN_TTL_S}).encode()
     ).decode()
     sig = hmac.new(get_settings().app_token_secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
     return f"{payload}.{sig}"
 
 
-def read_app_token(token: str) -> str:
+def read_app_token(token: str, purpose: str = "apply") -> str:
     try:
         payload, sig = token.rsplit(".", 1)
         good = hmac.new(get_settings().app_token_secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(sig, good):
             raise ValueError
         data = json.loads(base64.urlsafe_b64decode(payload))
-        if data["x"] < time.time():
+        if data["x"] < time.time() or data.get("p") != purpose:
             raise ValueError
         return data["e"]
     except Exception:

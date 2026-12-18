@@ -15,12 +15,21 @@ from app.models.institute import (
 )
 from app.models.otp import Otp
 from app.models.person import IdType, Person, Photo
+from app.models.registration import (
+    ApprovalRoute,
+    Document,
+    Registration,
+    RegistrationSource,
+    RegistrationStatus,
+)
 from app.models.staff import StaffRole, StaffSession, StaffUser
 
 __all__ = [
+    "ApprovalRoute",
     "AuditLog",
     "Base",
     "Category",
+    "Document",
     "Event",
     "EventInstitute",
     "EventInstituteStatus",
@@ -33,6 +42,9 @@ __all__ = [
     "Otp",
     "Person",
     "Photo",
+    "Registration",
+    "RegistrationSource",
+    "RegistrationStatus",
     "SeatRequest",
     "StaffRole",
     "StaffSession",

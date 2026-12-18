@@ -54,14 +54,14 @@ Web
 - [x] (P1) Admin: institute applications queue, approve dialog (quota, colour picker with ΔE warnings)
 
 ## Phase 2 — Registration + focal approval (22–27 Dec) → M2
-- [ ] (P1) `/join/{code}`; institutional-email domain check at OTP step (admin can switch off per institute); student form; deadline enforcement
-- [ ] (P1) Student ID card upload (image/PDF → re-encoded) + enrollment number (unique per institute)
-- [ ] (P1) Focal dashboard: Overview (seats, link, poster), Pending (with ID card viewer), Approved, Waitlist, Profile
-- [ ] (P1) Seat-limited approval for **students only** (default 50) with row lock; bulk approve; waitlist auto-promotion
+- [~] (P1) `/join/{code}`; institutional-email domain check at OTP step (admin can switch off per institute); student form; deadline enforcement — API done + tests (`routers/registrant.py`, `services/registration.py`); web pages to do
+- [~] (P1) Student ID card upload (image/PDF → re-encoded) + enrollment number (unique per institute) — images re-encoded + AES-GCM encrypted, enrollment unique (partial index); PDF not accepted yet (OPEN_QUESTIONS)
+- [~] (P1) Focal dashboard: Overview (seats, link, poster), Pending (with ID card viewer), Approved, Waitlist, Profile — API done (`routers/focal.py`); web pages, poster and profile to do
+- [x] (P1) Seat-limited approval for **students only** (default 50) with row lock; bulk approve; waitlist auto-promotion (back to Pending, focal approves)
 - [ ] (P1) Seat requests (focal → admin)
 - [ ] (P1) Admin seat dashboard (all institutes: quota, used, pending, waitlist)
-- [ ] (P1) Emails: application decisions, student status changes, daily pending digest to focal persons
-- [ ] (P1) Concurrency test: two focal sessions approving the last seat at the same time → exactly one succeeds
+- [~] (P1) Emails: application decisions, student status changes, daily pending digest to focal persons — student status emails done; daily digest to do
+- [x] (P1) Concurrency test: two focal sessions approving the last seat at the same time → exactly one succeeds (`tests/test_seat_concurrency.py`, verified to fail without the lock)
 
 ## Phase 3 — Cards and printing (26 Dec – 2 Jan) → M3
 - [~] (P1) `services/qr.py` per QR_SPEC.md — sign card/slip + verify steps 1–4 + JSON test vectors done; steps 5–8 need roster (phase 3–4)
@@ -102,7 +102,7 @@ Web
 |---|---|
 | Institutes onboard late → students can't register | Open applications 24 Dec; admin approves within 24 h; organizers personally invite expected institutes |
 | Focal persons slow to approve | Daily digest; dashboard shows pending per institute; admin can approve on their behalf |
-| Seat over-allocation | DB row lock + concurrency test |
+| Seat over-allocation | ✅ DB row lock + last-seat concurrency test; unique attendee code as a second backstop |
 | Poor print quality / misaligned duplex | Alignment test sheet; fronts/backs separate PDFs; badge-holder option on plain paper |
 | Institute never prints cards | Daily printed/handed-over report; organizers follow up — no desk printer, so this must be solved before the event |
 | Walk-ins / lost cards on site | Pre-printed paper slips bound at the desk (needs mobile data at the desk) |

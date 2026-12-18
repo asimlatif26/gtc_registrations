@@ -24,12 +24,13 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 | Method | Path | Purpose |
 |---|---|---|
 | GET/PATCH | `/me/profile` | Reusable profile |
-| POST | `/me/registrations` | `{join_code}` — students only |
+| POST | `/me/registrations` | `{join_code, …form}` — students only; creates a draft |
 | GET/PATCH | `/me/registrations/current` | Status / edit while allowed |
 | POST | `/me/photo` | Upload + crop |
 | POST | `/me/student-card` | Student ID card image (required for students) |
 | POST | `/me/registrations/current/submit` · `/withdraw` | |
-| POST | `/auth/otp/request` | For students: rejects emails outside the institute's domains (`EMAIL_DOMAIN_NOT_ALLOWED`) |
+| POST | `/registrations/otp/request` · `/registrations/otp/verify` | Students: `{email, join_code}`; rejects emails outside the institute's domains (`EMAIL_DOMAIN_NOT_ALLOWED`); verify returns `registrant_token` (send as `X-Registrant-Token`) |
+| GET | `/me/photo.jpg` · `/me/student-card.jpg` | Own uploads |
 
 ## Focal person (`/focal/*` — always scoped to own institute server-side)
 | Method | Path | Purpose |
@@ -45,6 +46,7 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 | POST | `/focal/print-jobs` | `{layout, selection, ids?, sort}` → job |
 | GET | `/focal/print-jobs` · `/{id}` | Status + file link |
 | GET | `/focal/registrations/{id}/student-card` | View student ID card image (audit-logged) |
+| GET | `/focal/registrations/{id}/photo.jpg?thumb=` | Photo (full size audit-logged) |
 | POST | `/focal/handovers` | `{ids}` or `{token}` (scanned) — required step |
 | GET | `/focal/handovers/pending` | Approved cards not yet handed over |
 | GET/PATCH | `/focal/institute` | Profile: address, phone, logo, email domains |
@@ -82,4 +84,4 @@ Gate: see VERIFIER_APP.md §8. Web backup scanner `/gate` uses the same `/verify
 ## Errors
 `{ "error": { "code": "...", "message": "...", "fields": {...} } }` — codes include `VALIDATION`, `DUPLICATE_ID`,
 `INVALID_JOIN_CODE`, `INSTITUTE_HAS_FOCAL`, `NO_SEATS_LEFT`, `QUOTA_BELOW_USED`, `REGISTRATION_CLOSED`,
-`APPROVAL_CLOSED`, `EMAIL_DOMAIN_NOT_ALLOWED`, `DUPLICATE_ENROLLMENT`, `PHOTO_REJECTED`, `LOGO_REJECTED`, `NOT_EDITABLE`, `RATE_LIMITED`, `FORBIDDEN`, `NOT_FOUND`.
+`APPROVAL_CLOSED`, `EMAIL_DOMAIN_NOT_ALLOWED`, `ALREADY_REGISTERED`, `LOCKED`, `DUPLICATE_ENROLLMENT`, `PHOTO_REJECTED`, `LOGO_REJECTED`, `NOT_EDITABLE`, `RATE_LIMITED`, `FORBIDDEN`, `NOT_FOUND`.
