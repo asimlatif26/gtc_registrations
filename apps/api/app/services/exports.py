@@ -55,6 +55,11 @@ def _sheet(wb: Workbook, title: str, header: list[str], rows: list[list], first:
         c.font = Font(bold=True)
     for r in rows:
         ws.append(r)
+        # Formula injection: openpyxl stores text starting with "=" as a formula. Attendees type their own names,
+        # departments and programmes, so force every text cell to a plain string (Excel never evaluates those).
+        for cell in ws[ws.max_row]:
+            if isinstance(cell.value, str):
+                cell.data_type = "s"
     ws.freeze_panes = "A2"
     for i, h in enumerate(header, 1):
         width = max([len(str(h))] + [len(str(r[i - 1] or "")) for r in rows[:500]])

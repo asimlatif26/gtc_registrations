@@ -111,3 +111,25 @@ def test_focal_students_export_has_no_ids_and_only_own(client, db_session, data)
     assert "sa@aaa.edu.pk" in emails and "sb@bbb.edu.pk" not in emails
     flat = str(rows)
     assert "1111111" not in flat and "CNIC" not in str([c.value for c in ws[1]])
+
+
+def test_spreadsheet_formula_injection_is_neutralised(client, db_session, outbox):
+    """A student's own text must never become a live formula in an export."""
+    import zipfile
+
+    from app.models import Registration
+
+    ei, h = make_institute(db_session, short="INJ", domains=("inj.edu.pk",), n=3)
+    _, rid = register(client, outbox, ei, "x@inj.edu.pk", "35202-3333333-3", "I-1")
+    reg = db_session.get(Registration, rid)
+    reg.department = '=HYPERLINK("http://evil.example","click")'
+    reg.extra = {"programme": "+1+cmd|' /C calc'!A0", "semester": "@SUM(1)"}
+    db_session.flush()
+    client.post(f"/focal/registrations/{rid}/approve", headers=h)
+    raw = client.get("/focal/exports/students.xlsx", headers=h).content
+    sheet_xml = zipfile.ZipFile(io.BytesIO(raw)).read("xl/worksheets/sheet1.xml").decode()
+    assert "<f>" not in sheet_xml  # no formula elements at all
+    ws = openpyxl.load_workbook(io.BytesIO(raw))["Students"]
+    row = [c for c in ws[2]]
+    assert all(c.data_type != "f" for c in row)
+    assert row[6].value.startswith("=HYPERLINK")  # kept verbatim, as text
