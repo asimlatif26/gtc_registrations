@@ -31,3 +31,19 @@ def ensure_buckets() -> list[str]:
             client.create_bucket(Bucket=name)
             created.append(name)
     return created
+
+
+def put(prefix: str, data: bytes, ext: str) -> str:
+    """Store bytes in the private bucket under a random key. Callers re-encode uploads first (rule 10)."""
+    import uuid
+
+    key = f"{prefix}/{uuid.uuid4().hex}.{ext}"
+    content_type = {"png": "image/png", "jpg": "image/jpeg", "svg": "image/svg+xml"}.get(
+        ext, "application/octet-stream"
+    )
+    get_s3().put_object(Bucket=get_settings().s3_bucket_private, Key=key, Body=data, ContentType=content_type)
+    return key
+
+
+def get(key: str) -> bytes:
+    return get_s3().get_object(Bucket=get_settings().s3_bucket_private, Key=key)["Body"].read()
