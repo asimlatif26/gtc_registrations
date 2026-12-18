@@ -181,3 +181,12 @@ def test_admin_creates_gate_account_and_deactivation_signs_out(client, db_sessio
     assert client.get("/verify/roster", headers=setup["gh"]).status_code == 401
     with pytest.raises(AppError):
         auth.login(db_session, "gate1@example.com", "correct-horse-1")
+
+
+def test_admin_cannot_deactivate_super_admin(client, db_session, setup):
+    sup, sh = staff(db_session, StaffRole.super_admin, "root1")
+    r = client.post(f"/admin/staff/{sup.id}/deactivate", headers=setup["ah"])  # plain admin
+    assert r.status_code == 403
+    other_admin, _ = staff(db_session, StaffRole.admin, "admin2")
+    assert client.post(f"/admin/staff/{other_admin.id}/deactivate", headers=setup["ah"]).status_code == 403
+    assert client.post(f"/admin/staff/{other_admin.id}/deactivate", headers=sh).status_code == 200  # super admin may

@@ -66,6 +66,15 @@ def deactivate(db: Session, admin: StaffUser, user_id: uuid.UUID, ip=None) -> di
         raise AppError("NOT_FOUND", "Staff account not found.", 404)
     if u.id == admin.id:
         raise AppError("VALIDATION", "You can't deactivate your own account.", 409)
+    # Same hierarchy as create(): only a super admin can act on admin-level accounts.
+    if u.role in (StaffRole.admin, StaffRole.super_admin) and admin.role != StaffRole.super_admin:
+        raise AppError("FORBIDDEN", "Only a super admin can deactivate admins.", 403)
+    if u.role == StaffRole.super_admin:
+        others = db.scalars(
+            select(StaffUser.id).where(StaffUser.role == StaffRole.super_admin, StaffUser.active, StaffUser.id != u.id)
+        ).first()
+        if not others:
+            raise AppError("VALIDATION", "This is the last active super admin.", 409)
     u.active = False
     for s in db.scalars(
         select(StaffSession).where(StaffSession.staff_user_id == u.id, StaffSession.revoked_at.is_(None))
