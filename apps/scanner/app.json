@@ -26,6 +26,13 @@
       "apiUrl": "http://10.0.2.2:8000"
     },
     "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "The gate app scans the QR code on conference cards.",
+          "recordAudioAndroid": false
+        }
+      ],
       "expo-sqlite",
       "expo-secure-store"
     ]
