@@ -64,7 +64,7 @@ Web
 - [x] (P1) Concurrency test: two focal sessions approving the last seat at the same time → exactly one succeeds (`tests/test_seat_concurrency.py`, verified to fail without the lock)
 
 ## Phase 3 — Cards and printing (26 Dec – 2 Jan) → M3
-- [~] (P1) `services/qr.py` per QR_SPEC.md — sign card/slip + verify steps 1–4 + JSON test vectors done; steps 5–8 need roster (phase 3–4)
+- [x] (P1) `services/qr.py` per QR_SPEC.md — steps 1–4 in `qr.py`, steps 5–8 + slips in `services/verification.py` (tests for every QR_SPEC §7 case)
 - [x] (P1) Themed card templates (institute colour, logo, short name, address) + `theme_snapshot` (frozen at issue; `services/cards.py`)
 - [x] (P1) Card rendered on approval; available only in focal/admin dashboards (no digital card to students); QAU logo shown once — issued at first need (preview/print) after approval, PNGs cached per version
 - [x] (P1) Print jobs: A4 9-up duplex (mirrored backs), fronts-only/backs-only, alignment test page, CR80 single, PNG ZIP (`/institute/print`)
@@ -78,7 +78,7 @@ Web
 ## Phase 4 — Event-day tools (30 Dec – 8 Jan) → M4
 - [ ] (P1) Gate Android app (VERIFIER_APP.md): login, offline roster with full details + thumbnails, scan → verdict → entry, re-entry silent allow, sync, APK
 - [ ] (P1) Web `/gate` backup scanner (shares verification code with `/verify`)
-- [ ] (P1) Public verify page (PUBLIC_VERIFY.md)
+- [x] (P1) Public verify page (PUBLIC_VERIFY.md) — scan or code, steps 1–7, no personal data, 20/IP/hour (Redis); CAPTCHA after 5 still to do
 - [ ] (P1) Help desk console (DESK_OPERATIONS.md): lookup, desk hand-over, walk-in entry → admin approval, **slip binding by scan**
 - [ ] (P1) Gate app: slip verification + binding sync + "Check online"
 - [ ] (P1) Security Excel export (SECURITY_PRIVACY.md §4)

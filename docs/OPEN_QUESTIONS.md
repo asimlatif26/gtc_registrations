@@ -49,3 +49,7 @@ Not done yet in this slice (tracked in PLAN.md): staff TOTP (password only for n
 - 🟢 The focal person's own card is created when the institute is approved (no seat) and is printed with the students' cards. Only organizers can change it.
 - 🟢 A focal person can undo a mistaken hand-over tick (audit-logged).
 - 🟠 Test print still needed on 2–3 real office printers to confirm duplex alignment (PLAN phase 3).
+
+## Event-day verification (built 19 Dec, guesses to confirm)
+- 🟠 Public /verify: rate limit 20 checks per IP per hour is in; the CAPTCHA after 5 needs a provider choice (hCaptcha / Cloudflare Turnstile / none). Which?
+- 🟢 /verify doesn't tell "revoked" apart from "expired" or "voided slip": all show "This card is not valid" (spec: same-shaped responses).
