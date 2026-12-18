@@ -33,7 +33,7 @@ The theme used is saved on the card (`card.theme_snapshot`) at issue time.
 │        Ayesha Khan        │  name 11–13 pt, centred, auto-shrink, ≤ 2 lines
 │   BS Botany · Semester 6  │  programme / designation, centred
 │ ▓▓▓ (LOGO)  QAU ▓▓▓▓▓▓▓▓▓ │  band: institute colour; institute logo in a white
-│                           │  rounded chip (7 × 7 mm) + SHORT NAME large, centred as a pair
+│                           │  rounded chip (8 × 8 mm) + SHORT NAME large, centred as a pair
 │[STUDENT] GTC27-QAU-00041-K│  category tag + code
 │        D1  D2  D3         │  valid-day boxes, centred
 └───────────────────────────┘
@@ -43,10 +43,10 @@ centre on the card's vertical midline, so the card reads the same however a badg
 
 **Logos on the front**
 - **Event logos** (CDA, HEC, organizer QAU Dept. of Plant Sciences): one row in the white strip, each fitted into an
-  equal box (max 14 × 6 mm, aspect kept), evenly spaced and centred. Keep this row below the 8 mm lanyard-slot zone
+  equal box (max 15 × 6.5 mm, aspect kept), evenly spaced and centred. Keep this row below the 8 mm lanyard-slot zone
   if the holder is punched; otherwise it may sit in it. When the institute **is** QAU, the QAU logo is shown
   **once** (K2): the row shows CDA + HEC only, still centred.
-- **Institute logo**: no longer beside the photo. It sits in the band, inside a **white rounded chip** (7 × 7 mm, 0.8 mm
+- **Institute logo**: no longer beside the photo. It sits in the band, inside a **white rounded chip** (8 × 8 mm, 0.5 mm
   padding) to the left of the short name. The white chip keeps the logo legible even though the band colour is
   usually taken from that same logo. The chip + short name are centred together; a long short name shrinks to fit
   before the chip is dropped.

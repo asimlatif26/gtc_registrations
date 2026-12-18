@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- Card back, CR80 portrait 54 x 85.6 mm (docs/CARD_DESIGN.md §4). Placeholders are Jinja2-compatible:
+     plain placeholders are HTML-escaped; ones marked |safe are inserted as is. The QR is always black on white (§5). -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 54mm 85.6mm; margin: 0; }
+  :root { --theme: {{ colour }}; --on-theme: {{ on_colour }}; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 54mm; height: 85.6mm; background: #fff; }
+  body {
+    font-family: "Noto Sans", "DejaVu Sans", "Liberation Sans", sans-serif;
+    color: #1a1a1a; overflow: hidden; position: relative;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+
+  /* 3 mm margin, then a 6 mm bar in the institute colour */
+  .bar { position: absolute; top: 3mm; left: 0; right: 0; height: 6mm; background: var(--theme);
+         color: var(--on-theme); display: flex; justify-content: center; align-items: center;
+         font-weight: 800; font-size: 6.4pt; letter-spacing: 0.05em; }
+
+  /* QR: 30 mm box including the 4-module quiet zone (code itself ~26 mm, spec >= 25 mm) */
+  .qr { position: absolute; top: 10.5mm; left: 12mm; width: 30mm; height: 30mm; background: #fff; }
+  .qr svg, .qr img { width: 100%; height: 100%; display: block; }
+
+  .code { position: absolute; top: 40.8mm; left: 3mm; right: 3mm; text-align: center;
+          font-family: "DejaVu Sans Mono", monospace; font-size: 7pt; font-weight: 700; letter-spacing: 0.03em; }
+
+  .rules { position: absolute; top: 45.6mm; left: 6mm; right: 4mm; font-size: 5pt; line-height: 1.35; color: #222;
+           list-style: none; }
+  .rules li::before { content: "•"; color: var(--theme); font-weight: 800; margin-right: 1.2mm; }
+
+  .verify { position: absolute; top: 55.2mm; left: 3mm; right: 3mm; text-align: center; font-size: 5pt; color: #333; }
+  .verify b { color: #111; }
+
+  .rule-line { position: absolute; top: 59.4mm; left: 6mm; right: 6mm; border-top: 0.25mm solid var(--theme); }
+
+  .found { position: absolute; top: 60.6mm; left: 3mm; right: 3mm; text-align: center; }
+  .found .h { font-size: 4.8pt; font-weight: 800; letter-spacing: 0.08em; color: var(--theme); }
+  .found .addr { font-size: 5.2pt; line-height: 1.3; margin-top: 0.6mm; color: #111; }
+  .found .tel { font-size: 5.2pt; font-weight: 700; margin-top: 0.3mm; }
+
+  /* small institute logo, centred, ends 3 mm above the bottom edge */
+  .inst { position: absolute; top: 75.6mm; left: 0; right: 0; height: 7mm; display: flex; justify-content: center; }
+  .inst img { max-height: 100%; max-width: 14mm; object-fit: contain; }
+</style>
+</head>
+<body>
+  <div class="bar">GREENING THE CAPITAL 2027</div>
+  <div class="qr">{{ qr_svg|safe }}</div>
+  <div class="code">{{ code }}</div>
+  <ul class="rules">
+    <li>Wear at all times in the exhibition area</li>
+    <li>Non-transferable</li>
+    <li>Show CNIC if asked</li>
+  </ul>
+  <div class="verify">Verify: <b>{{ verify_url }}</b></div>
+  <div class="rule-line"></div>
+  <div class="found">
+    <div class="h">IF FOUND, PLEASE RETURN TO</div>
+    <div class="addr">{{ address_html|safe }}</div>
+    <div class="tel">{{ phone }}</div>
+  </div>
+  <div class="inst"><img src="{{ institute_logo_src }}" alt=""></div>
+</body>
+</html>
