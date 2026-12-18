@@ -14,7 +14,7 @@ from app.deps import client_ip, require_focal
 from app.errors import AppError
 from app.models import RegistrationStatus, StaffUser
 from app.schemas.institutes import InstituteProfileIn, SeatRequestIn
-from app.services import cards, institute_apply, print_jobs, seat_requests, storage
+from app.services import admin_registrations, cards, handover, institute_apply, print_jobs, seat_requests, storage
 from app.services import focal as svc
 
 router = APIRouter(prefix="/focal", tags=["focal person"])
@@ -30,7 +30,9 @@ class BulkIn(BaseModel):
 
 @router.get("/overview")
 def overview(db: Session = Depends(get_db), user: StaffUser = Depends(require_focal)):
-    return svc.overview(db, user)
+    out = svc.overview(db, user)
+    db.commit()  # may have created the focal person's own registration
+    return out
 
 
 @router.post("/join-code/rotate")
@@ -223,3 +225,40 @@ def print_job_file(job_id: uuid.UUID, db: Session = Depends(get_db), user: Staff
             "Cache-Control": "private, no-store",
         },
     )
+
+
+# --- Hand-over (G5) and re-issue requests ---------------------------------------------------------------------------
+class HandoverIn(BaseModel):
+    ids: list[uuid.UUID] | None = Field(default=None, max_length=500)
+    token: str | None = Field(default=None, max_length=400)
+
+
+@router.post("/handovers")
+def record_handover(body: HandoverIn, db: Session = Depends(get_db), user: StaffUser = Depends(require_focal)):
+    if body.token:
+        out = handover.scan(db, user, body.token)
+    elif body.ids:
+        out = handover.tick(db, user, body.ids)
+    else:
+        raise AppError("VALIDATION", "Choose students or scan a card.", 422)
+    db.commit()
+    return out
+
+
+@router.get("/handovers/pending")
+def handovers_pending(db: Session = Depends(get_db), user: StaffUser = Depends(require_focal)):
+    return handover.pending(db, user)
+
+
+@router.post("/handovers/{reg_id}/undo", status_code=204)
+def handover_undo(reg_id: uuid.UUID, db: Session = Depends(get_db), user: StaffUser = Depends(require_focal)):
+    handover.undo(db, user, reg_id)
+    db.commit()
+
+
+@router.post("/registrations/{reg_id}/reissue-request", status_code=204)
+def reissue_request(
+    reg_id: uuid.UUID, body: ReasonIn, db: Session = Depends(get_db), user=Depends(require_focal), ip=Depends(client_ip)
+):
+    admin_registrations.request_reissue(db, user, reg_id, body.reason, ip)
+    db.commit()

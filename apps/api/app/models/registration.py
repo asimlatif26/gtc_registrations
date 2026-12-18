@@ -81,6 +81,9 @@ class Registration(UUIDPkMixin, TimestampMixin, Base):
     handed_over_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     handed_over_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("staff_user.id"))
     handed_over_method: Mapped[str | None] = mapped_column(String(12))
+    # Focal person asks the organizers to re-issue (wrong details on a printed card).
+    reissue_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reissue_request_reason: Mapped[str | None] = mapped_column(Text)
     source: Mapped[RegistrationSource] = mapped_column(
         Enum(RegistrationSource, name="registration_source"), default=RegistrationSource.online
     )

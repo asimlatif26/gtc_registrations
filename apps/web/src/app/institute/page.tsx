@@ -101,6 +101,9 @@ function Dashboard() {
           <Link className="rounded border bg-green-800 px-3 py-2 text-white hover:bg-green-900" href="/institute/print">
             Print cards
           </Link>
+          <Link className="rounded border px-3 py-2 hover:bg-neutral-50" href="/institute/handover">
+            Hand-over
+          </Link>
           <Link className="rounded border px-3 py-2 hover:bg-neutral-50" href="/institute/poster">
             Poster
           </Link>
@@ -324,7 +327,7 @@ function DetailPanel({
   const [photo, setPhoto] = useState<string | null>(null);
   const [card, setCard] = useState<string | null>(null);
   const [reason, setReason] = useState("");
-  const [mode, setMode] = useState<null | "reject" | "request-changes" | "revoke">(null);
+  const [mode, setMode] = useState<null | "reject" | "request-changes" | "revoke" | "reissue-request">(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -415,24 +418,44 @@ function DetailPanel({
       </div>
 
       {d.status === "approved" && <CardPreview id={id} />}
+      {d.status === "approved" && d.category === "ST" && (
+        <p className="text-sm">
+          {d.handed_over_at
+            ? `Card handed over ${new Date(d.handed_over_at).toLocaleDateString("en-GB", { timeZone: "Asia/Karachi" })}.`
+            : "Card not handed over yet."}
+        </p>
+      )}
       <ErrorBox message={error} />
       {mode ? (
         <form
           className="flex flex-col gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            act(mode, { reason }, { reject: "Rejected.", "request-changes": "Changes requested.", revoke: "Approval cancelled; the seat is free." }[mode]);
+            act(
+              mode,
+              { reason },
+              {
+                reject: "Rejected.",
+                "request-changes": "Changes requested.",
+                revoke: "Approval cancelled; the seat is free.",
+                "reissue-request": "Sent to the organizers. You'll get an email when the new card is ready to print.",
+              }[mode],
+            );
           }}
         >
           <label className="flex flex-col gap-1 text-sm">
             <span className="font-medium">
-              {mode === "request-changes" ? "What should the student change?" : "Reason (the student sees this)"}
+              {mode === "request-changes"
+                ? "What should the student change?"
+                : mode === "reissue-request"
+                  ? "What is wrong on the card? (the organizers re-issue it)"
+                  : "Reason (the student sees this)"}
             </span>
             <textarea className="rounded border px-2 py-1" rows={3} required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} />
           </label>
           <div className="flex gap-2">
-            <Button variant={mode === "request-changes" ? "primary" : "danger"} disabled={busy}>
-              {mode === "request-changes" ? "Send request" : mode === "reject" ? "Reject" : "Cancel approval"}
+            <Button variant={mode === "request-changes" || mode === "reissue-request" ? "primary" : "danger"} disabled={busy}>
+              {mode === "request-changes" || mode === "reissue-request" ? "Send request" : mode === "reject" ? "Reject" : "Cancel approval"}
             </Button>
             <Button type="button" variant="secondary" onClick={() => setMode(null)}>
               Back
@@ -461,10 +484,15 @@ function DetailPanel({
               Reject
             </Button>
           )}
-          {d.status === "approved" && (
-            <Button variant="danger" disabled={busy} onClick={() => setMode("revoke")}>
-              Cancel approval
-            </Button>
+          {d.status === "approved" && d.category === "ST" && (
+            <>
+              <Button variant="secondary" disabled={busy} onClick={() => setMode("reissue-request")}>
+                Card has wrong details
+              </Button>
+              <Button variant="danger" disabled={busy} onClick={() => setMode("revoke")}>
+                Cancel approval
+              </Button>
+            </>
           )}
         </div>
       )}

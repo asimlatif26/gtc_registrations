@@ -94,6 +94,7 @@ def counts(db: Session, ei_id: uuid.UUID) -> dict[str, int]:
 
 def overview(db: Session, user: StaffUser) -> dict:
     ei = my_event_institute(db, user)
+    ensure_focal_registration(db, ei)  # institutes approved before focal cards existed
     ev = db.get(Event, ei.event_id)
     used = seats.seats_used(db, ei.id)
     c = counts(db, ei.id)
@@ -117,9 +118,12 @@ def overview(db: Session, user: StaffUser) -> dict:
 
 def _row(db: Session, reg: Registration) -> dict:
     person = db.get(Person, reg.person_id)
+    from app.models import Category
+
     return {
         "id": reg.id,
         "status": reg.status,
+        "category": db.get(Category, reg.category_id).code,
         "full_name": person.full_name,
         "email": person.email,
         "enrollment_no": reg.enrollment_no,
@@ -273,12 +277,21 @@ def bulk_approve(db: Session, user: StaffUser, ids: list[uuid.UUID]) -> dict:
     return {"approved": approved, "skipped": skipped, "seats_left": max(left, 0)}
 
 
+def _students_only(db: Session, reg: Registration) -> None:
+    """Focal persons decide on students; their own (FP) registration belongs to the admin."""
+    from app.models import Category
+
+    if db.get(Category, reg.category_id).code != "ST":
+        raise AppError("FORBIDDEN", "Only the organizers can change a focal person's registration.", 403)
+
+
 def _decide(db: Session, user: StaffUser, reg_id: uuid.UUID, allowed: set[RS]) -> tuple[EventInstitute, Registration]:
     ei = my_event_institute(db, user)
     check_approval_open(db, ei)
     reg = my_registration(db, ei, reg_id, lock=True)
     if reg.status not in allowed:
         raise AppError("NOT_EDITABLE", f"Not possible while the registration is {reg.status.value}.", 409)
+    _students_only(db, reg)
     return ei, reg
 
 
@@ -396,3 +409,39 @@ def poster_qr_svg(db: Session, user: StaffUser) -> str:
     # Standalone SVG (with xmlns) so it works as an <img> source, not only inline in HTML.
     segno.make(link, error="m", micro=False).save(buf, kind="svg", scale=10, border=4, xmldecl=False)
     return buf.getvalue().decode()
+
+
+# --- Focal person's own card (G3: a card, no seat) -----------------------------------------------------------------
+def ensure_focal_registration(db: Session, ei: EventInstitute, actor_id: uuid.UUID | None = None) -> Registration:
+    """Idempotent: the active focal person's FP registration, approved by the admin route, no seat."""
+    from app.models import Category
+
+    fp = ei.focal_person
+    reg = db.scalars(
+        select(Registration).where(Registration.event_id == ei.event_id, Registration.person_id == fp.person_id)
+    ).first()
+    if reg:
+        return reg
+    cat = db.scalars(select(Category).where(Category.code == "FP")).one()
+    person = db.get(Person, fp.person_id)
+    reg = Registration(
+        event_id=ei.event_id,
+        person_id=fp.person_id,
+        category_id=cat.id,
+        event_institute_id=ei.id,
+        designation=fp.designation,
+        department=fp.department,
+        days=7,
+        photo_id=person.current_photo_id,
+        status=RS.approved,
+        approval_route=AR.admin,
+        reviewed_by=actor_id,
+        reviewed_at=now(),
+        institutional_email_verified=True,
+        card_version=1,
+    )
+    db.add(reg)
+    db.flush()
+    reg.attendee_code = _next_attendee_code(db, ei)
+    audit.log(db, "registration.focal_card", "registration", reg.id, actor_staff_id=actor_id)
+    return reg

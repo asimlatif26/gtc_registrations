@@ -52,3 +52,27 @@ class PrintJob(UUIDPkMixin, TimestampMixin, Base):
     file_key: Mapped[str | None] = mapped_column(String)
     file_name: Mapped[str | None] = mapped_column(String(120))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class EntrySlip(UUIDPkMixin, TimestampMixin, Base):
+    """Pre-printed paper entry slip (DECISIONS P1, DESK_OPERATIONS.md §2): signed GTS1 QR, no person until bound."""
+
+    __tablename__ = "entry_slip"
+    event_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("event.id"))
+    serial: Mapped[str] = mapped_column(String(8), unique=True)  # S-0142
+    token_id: Mapped[str] = mapped_column(String(12), unique=True)
+    token: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(8), default="blank")  # blank | bound | voided
+    registration_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("registration.id"))
+    valid_days: Mapped[int | None] = mapped_column(SmallInteger)
+    reason: Mapped[str | None] = mapped_column(String(12))  # walk_in | lost_card | correction
+    bound_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("staff_user.id"))
+    bound_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    voided_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("staff_user.id"))
+    voided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    void_reason: Mapped[str | None] = mapped_column(Text)
+
+    __table_args__ = (
+        # One bound slip per registration (DATA_MODEL.md).
+        Index("uq_entry_slip_bound", "registration_id", unique=True, postgresql_where=text("status = 'bound'")),
+    )

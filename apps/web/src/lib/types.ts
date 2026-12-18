@@ -151,6 +151,7 @@ export type FocalOverview = {
 export type FocalRow = {
   id: string;
   status: RegistrationStatus;
+  category: "ST" | "FP";
   full_name: string;
   email: string;
   enrollment_no: string | null;
@@ -220,7 +221,29 @@ export type AdminInstituteRow = {
   require_institutional_email: boolean;
   counts: Record<RegistrationStatus, number>;
   pending_seat_request: { id: string; requested_extra: number; reason: string | null } | null;
+  cards: CardStatus;
 };
+
+export type AdminRegistration = {
+  id: string;
+  status: RegistrationStatus;
+  category: "ST" | "FP";
+  full_name: string;
+  email: string;
+  id_masked: string;
+  institute: string;
+  event_institute_id: string;
+  enrollment_no: string | null;
+  attendee_code: string | null;
+  approval_route: "focal" | "admin" | null;
+  card_version: number | null;
+  printed: boolean;
+  handed_over_at: string | null;
+  reissue_requested_at: string | null;
+  reissue_request_reason: string | null;
+};
+
+export type SlipSummary = { blank: number; bound: number; voided: number; first: string | null; last: string | null };
 
 export type PrintJob = {
   id: string;

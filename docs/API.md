@@ -48,7 +48,9 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 | GET | `/focal/registrations/{id}/student-card` | View student ID card image (audit-logged) |
 | GET | `/focal/registrations/{id}/photo.jpg?thumb=` | Photo (full size audit-logged) |
 | POST | `/focal/handovers` | `{ids}` or `{token}` (scanned) — required step |
-| GET | `/focal/handovers/pending` | Approved cards not yet handed over |
+| GET | `/focal/handovers/pending` | Printed-not-handed-over and not-printed lists |
+| POST | `/focal/handovers/{id}/undo` | Undo a mistaken tick |
+| GET | `/focal/cards/status` · `/focal/registrations/{id}/card/{front,back}.png` | Counts; card previews |
 | GET/PATCH | `/focal/institute` | Profile: address, phone, email domains (logo/colour via organizers) |
 | GET | `/focal/poster-qr.svg` | QR of the registration link for the A4 poster |
 | GET/POST | `/focal/seat-requests` | `{extra, reason}`; one pending at a time |
@@ -74,7 +76,9 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 | PATCH | `/admin/institutes/{id}/email-rule` | Switch institutional-email requirement on/off |
 | GET | `/admin/exports/security.xlsx` | Super-admin, logged, password-protected |
 | GET | `/admin/reports/institutes.xlsx` | Seats, approved, printed, handed over, entered |
-| GET | `/admin/reports/handover` | Not-yet-handed-over per institute |
+| GET | `/admin/reports/handover` | Approved / printed / handed over per institute |
+| GET | `/admin/reissue-requests` | Focal persons' re-issue requests |
+| GET | `/admin/slips` · `/admin/slips/pdf?first=&last=` | Slip stock; printable PDF |
 | GET | `/admin/dashboard` · `/admin/audit` · `/admin/staff` | |
 
 ## Desk and gate

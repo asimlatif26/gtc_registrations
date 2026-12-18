@@ -73,7 +73,7 @@ export default function AdminSeatsPage() {
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[48rem] text-left text-sm [&_td]:px-3 [&_th]:px-3">
+        <table className="w-full min-w-[60rem] text-left text-sm [&_td]:px-3 [&_th]:px-3">
           <thead className="border-b text-neutral-500">
             <tr>
               <th className="py-2">Institute</th>
@@ -81,6 +81,8 @@ export default function AdminSeatsPage() {
               <th className="text-right">Pending</th>
               <th className="text-right">Waitlist</th>
               <th className="text-right">Changes asked</th>
+              <th className="text-right">Printed</th>
+              <th className="text-right">Handed over</th>
               <th>Quota</th>
             </tr>
           </thead>
@@ -109,6 +111,12 @@ export default function AdminSeatsPage() {
                   <td className="text-right tabular-nums">{r.counts.submitted}</td>
                   <td className="text-right tabular-nums">{r.counts.waitlisted}</td>
                   <td className="text-right tabular-nums">{r.counts.changes_requested}</td>
+                  <td className="text-right tabular-nums">
+                    {r.cards.printed}/{r.cards.approved}
+                  </td>
+                  <td className={`text-right tabular-nums ${r.cards.handed_over < r.cards.approved ? "text-amber-800" : ""}`}>
+                    {r.cards.handed_over}/{r.cards.approved}
+                  </td>
                   <td>
                     <QuotaEditor row={r} onSaved={refresh} onError={setError} />
                   </td>

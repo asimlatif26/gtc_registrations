@@ -70,10 +70,10 @@ Web
 - [x] (P1) Print jobs: A4 9-up duplex (mirrored backs), fronts-only/backs-only, alignment test page, CR80 single, PNG ZIP (`/institute/print`)
 - [x] (P1) Selection: new / all / selected / re-issued; job log; printed counts
 - [x] (P1) QR decode check + overflow check on every rendered card (zxing-cpp read-back; name/programme fitting with 'set a shorter card name')
-- [ ] (P1) Re-issue + revoke flows (admin; focal can request)
+- [x] (P1) Re-issue + revoke flows (admin; focal can request) — `/admin/registrations`; re-issue resets hand-over and old QR stops matching
 - [ ] (P1) Test prints on 2–3 different office printers; adjust duplex offsets setting if needed
-- [ ] (P1) **Hand-over** in focal dashboard (tick or scan QR) — required; admin hand-over report; reminder 15 Jan
-- [ ] (P1) Blank paper slip generator (signed `GTS1` QRs, serials, A6 × 4 per A4 PDF); organizers print stock by 16 Jan
+- [x] (P1) **Hand-over** in focal dashboard (tick or scan QR) — required; admin hand-over report; reminder 15 Jan (`/institute/handover` with camera scan; `app.scripts.send_handover_reminder`)
+- [x] (P1) Blank paper slip generator (signed `GTS1` QRs, serials, A6 × 4 per A4 PDF); organizers print stock by 16 Jan (`/admin/slips`)
 
 ## Phase 4 — Event-day tools (30 Dec – 8 Jan) → M4
 - [ ] (P1) Gate Android app (VERIFIER_APP.md): login, offline roster with full details + thumbnails, scan → verdict → entry, re-entry silent allow, sync, APK

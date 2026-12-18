@@ -481,6 +481,10 @@ def approve(db: Session, ei_id: uuid.UUID, body: ApproveIn, admin: StaffUser, ip
     ei.approved_by, ei.approved_at = admin.id, t
     ei.review_note = body.note
     ei.join_code, ei.join_code_rotated_at = _unique_join_code(db, inst.short_code), t
+    db.flush()
+    from app.services.focal import ensure_focal_registration  # late import: focal imports this module
+
+    ensure_focal_registration(db, ei, admin.id)  # G3: the focal person's own card, no seat
     audit.log(
         db,
         "institute.approve",
@@ -508,7 +512,6 @@ def approve(db: Session, ei_id: uuid.UUID, body: ApproveIn, admin: StaffUser, ip
         "Students may register with any email. Those using your institute's domain(s) "
         f"({', '.join(inst.email_domains) or 'none listed'}) are marked as institutional in your list.",
     )
-    # TODO(phase 3): issue the focal person's own card (no seat) once services/cards.py exists.
     return ei
 
 
@@ -635,6 +638,7 @@ def admin_institutes(db: Session) -> list[dict]:
                 "require_institutional_email": ei.institute.require_institutional_email,
                 "counts": _registration_counts(db, ei.id),
                 "pending_seat_request": _pending_seat_request(db, ei.id),
+                "cards": _card_counts(db, ei.id),
             }
         )
     return rows
@@ -644,6 +648,12 @@ def _registration_counts(db: Session, ei_id: uuid.UUID) -> dict[str, int]:
     from app.services.focal import counts  # late import: focal imports this module
 
     return counts(db, ei_id)
+
+
+def _card_counts(db: Session, ei_id: uuid.UUID) -> dict:
+    from app.services.print_jobs import card_counts
+
+    return card_counts(db, ei_id)
 
 
 def _pending_seat_request(db: Session, ei_id: uuid.UUID) -> dict | None:

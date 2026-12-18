@@ -177,12 +177,15 @@ def get_mine(db: Session, user: StaffUser, job_id: uuid.UUID) -> PrintJob:
     return job
 
 
-def card_status(db: Session, user: StaffUser) -> dict:
-    """Approved / printed / handed-over counts for the overview (§5.1)."""
-    ei = focal_svc.my_event_institute(db, user)
-    regs = _approved(db, ei.id)
+def card_counts(db: Session, ei_id: uuid.UUID) -> dict:
+    """Approved / printed / handed-over counts (§5.1, admin hand-over report)."""
+    regs = _approved(db, ei_id)
     printed = 0
     for r in regs:
         c = cards.current(db, r.id)
         printed += bool(c and c.first_printed_at)
     return {"approved": len(regs), "printed": printed, "handed_over": sum(1 for r in regs if r.handed_over_at)}
+
+
+def card_status(db: Session, user: StaffUser) -> dict:
+    return card_counts(db, focal_svc.my_event_institute(db, user).id)

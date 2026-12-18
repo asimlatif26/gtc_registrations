@@ -65,3 +65,43 @@ def send_pending_digests(db: Session, now: datetime | None = None) -> int:
         audit.log(db, "digest.sent", "event_institute", ei.id, data={"pending": c["submitted"]})
         sent += 1
     return sent
+
+
+def send_handover_reminders(db: Session, now: datetime | None = None) -> int:
+    """15 Jan reminder (REQUIREMENTS.md §7) to focal persons with approved cards not yet handed over.
+    Once per institute per Pakistan day, like the digest."""
+    from app.services.print_jobs import card_counts
+
+    now = now or datetime.now(UTC)
+    ev = db.scalars(select(Event).where(Event.is_active)).first()
+    if not ev:
+        return 0
+    day_start = _start_of_pkt_day(now)
+    base = get_settings().public_base_url
+    sent = 0
+    eis = db.scalars(
+        select(EventInstitute).where(
+            EventInstitute.event_id == ev.id, EventInstitute.status == EventInstituteStatus.approved
+        )
+    ).unique()
+    for ei in eis:
+        c = card_counts(db, ei.id)
+        missing = c["approved"] - c["handed_over"]
+        if missing <= 0:
+            continue
+        if db.scalars(
+            select(AuditLog.id).where(
+                AuditLog.action == "handover.reminder", AuditLog.entity_id == str(ei.id), AuditLog.at >= day_start
+            )
+        ).first():
+            continue
+        notify.send_email(
+            ei.focal_person.official_email,
+            f"GTC 2027: {missing} card(s) not handed over yet",
+            f"{c['approved']} approved, {c['printed']} printed, {c['handed_over']} handed over.\n"
+            "Only printed cards are accepted at the gate (19-21 January). Please print the remaining cards and record "
+            f"each hand-over in your dashboard: {base}/institute/handover",
+        )
+        audit.log(db, "handover.reminder", "event_institute", ei.id, data={"missing": missing})
+        sent += 1
+    return sent

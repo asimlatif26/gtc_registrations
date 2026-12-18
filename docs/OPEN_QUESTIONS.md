@@ -42,3 +42,10 @@ Not done yet in this slice (tracked in PLAN.md): staff TOTP (password only for n
 - 🟢 The student's sign-in from the email code lasts 6 hours; after that they ask for a new code.
 - 🟢 Attendee code check character is Luhn mod 36, so the docs' example `GTC27-QAU-00041-K` is really `GTC27-QAU-00041-X`.
 - 🟢 A focal person can't also register as a student.
+
+## Cards, hand-over and slips (built 19 Dec, guesses to confirm)
+- 🟢 A card is issued (QR signed, institute details frozen) the first time it is needed after approval: preview, print or roster. Profile changes after that need a re-issue to show on the card.
+- 🟢 Only printed cards can be marked handed over; a re-issue clears the hand-over (the new card must be handed over).
+- 🟢 The focal person's own card is created when the institute is approved (no seat) and is printed with the students' cards. Only organizers can change it.
+- 🟢 A focal person can undo a mistaken hand-over tick (audit-logged).
+- 🟠 Test print still needed on 2–3 real office printers to confirm duplex alignment (PLAN phase 3).

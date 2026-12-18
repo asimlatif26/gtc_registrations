@@ -1,0 +1,125 @@
+"""Admin: registrations (search, approve on behalf, re-issue, revoke), re-issue requests, paper slips, reports."""
+
+import uuid
+
+from fastapi import APIRouter, Depends
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from app.db import get_db
+from app.deps import client_ip, require_admin
+from app.models import RegistrationStatus, StaffUser
+from app.services import admin_registrations as regs
+from app.services import institute_apply, slips
+
+router = APIRouter(prefix="/admin", tags=["admin: registrations, slips"])
+
+
+class ReasonIn(BaseModel):
+    reason: str = Field(min_length=3, max_length=500)
+
+
+class SlipGenerateIn(BaseModel):
+    count: int = Field(ge=1, le=slips.MAX_PER_BATCH)
+
+
+class SlipVoidIn(BaseModel):
+    serials: list[str] | None = Field(default=None, max_length=2000)
+    all_blank: bool = False
+    reason: str = Field(min_length=3, max_length=300)
+
+
+@router.get("/registrations")
+def search(
+    q: str = "",
+    institute: uuid.UUID | None = None,
+    status: RegistrationStatus | None = None,
+    db: Session = Depends(get_db),
+    admin: StaffUser = Depends(require_admin),
+    ip=Depends(client_ip),
+):
+    rows = regs.search(db, admin, q, institute, status, ip)
+    db.commit()  # audit row
+    return rows
+
+
+@router.post("/registrations/{reg_id}/approve")
+def approve(reg_id: uuid.UUID, db: Session = Depends(get_db), admin=Depends(require_admin), ip=Depends(client_ip)):
+    reg = regs.approve(db, admin, reg_id, ip)
+    db.commit()
+    return {"id": reg.id, "status": reg.status, "attendee_code": reg.attendee_code}
+
+
+@router.post("/registrations/{reg_id}/reissue")
+def reissue(
+    reg_id: uuid.UUID,
+    body: ReasonIn,
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin),
+    ip=Depends(client_ip),
+):
+    reg = regs.reissue(db, admin, reg_id, body.reason, ip)
+    db.commit()
+    return {"id": reg.id, "status": reg.status, "card_version": reg.card_version}
+
+
+@router.post("/registrations/{reg_id}/revoke")
+def revoke(
+    reg_id: uuid.UUID,
+    body: ReasonIn,
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin),
+    ip=Depends(client_ip),
+):
+    reg = regs.revoke(db, admin, reg_id, body.reason, ip)
+    db.commit()
+    return {"id": reg.id, "status": reg.status}
+
+
+@router.get("/reissue-requests")
+def reissue_requests(db: Session = Depends(get_db), admin: StaffUser = Depends(require_admin)):
+    return regs.reissue_requests(db)
+
+
+@router.get("/reports/handover")
+def handover_report(db: Session = Depends(get_db), admin: StaffUser = Depends(require_admin)):
+    rows = institute_apply.admin_institutes(db)
+    return [
+        {"id": r["id"], "short_name": r["short_name"], "name": r["name"]} | r["cards"]
+        for r in sorted(rows, key=lambda r: (r["cards"]["handed_over"] - r["cards"]["approved"], r["short_name"]))
+    ]
+
+
+@router.get("/slips")
+def slip_summary(db: Session = Depends(get_db), admin: StaffUser = Depends(require_admin)):
+    return slips.summary(db)
+
+
+@router.post("/slips/generate")
+def slip_generate(
+    body: SlipGenerateIn, db: Session = Depends(get_db), admin=Depends(require_admin), ip=Depends(client_ip)
+):
+    out = slips.generate(db, admin, body.count, ip)
+    db.commit()
+    return out
+
+
+@router.get("/slips/pdf")
+def slip_pdf(first: str, last: str, db: Session = Depends(get_db), admin: StaffUser = Depends(require_admin)):
+    data = slips.pdf(db, first, last)
+    return Response(
+        data,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="GTC27_slips_{first}_{last}.pdf"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.post("/slips/void")
+def slip_void(body: SlipVoidIn, db: Session = Depends(get_db), admin=Depends(require_admin), ip=Depends(client_ip)):
+    n = slips.void(db, admin, body.serials, body.all_blank, body.reason, ip)
+    db.commit()
+    return {"voided": n}
