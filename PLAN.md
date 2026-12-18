@@ -81,7 +81,7 @@ Web
 - [x] (P1) Public verify page (PUBLIC_VERIFY.md) — scan or code, steps 1–7, no personal data, 20/IP/hour (Redis); CAPTCHA after 5 still to do
 - [x] (P1) Help desk console (DESK_OPERATIONS.md): lookup, desk hand-over, walk-in entry → admin approval, **slip binding by scan** (`/desk`, `/admin/walk-ins`; offline cache not built — desk runs online on mobile data, E3)
 - [ ] (P1) Gate app: slip verification + binding sync + "Check online"
-- [ ] (P1) Security Excel export (SECURITY_PRIVACY.md §4)
+- [x] (P1) Security Excel export (SECURITY_PRIVACY.md §4) — super admin, encrypted .xlsx, password shown once, one download (`/admin/exports`); focal students export without IDs
 
 ## Phase 5 — Close and prepare (10–18 Jan) → M5–M8
 - [ ] (P1) Deadline reminder to focal persons 8 Jan; registration + approvals close 10 Jan 23:59

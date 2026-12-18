@@ -14,7 +14,16 @@ from app.deps import client_ip, require_focal
 from app.errors import AppError
 from app.models import RegistrationStatus, StaffUser
 from app.schemas.institutes import InstituteProfileIn, SeatRequestIn
-from app.services import admin_registrations, cards, handover, institute_apply, print_jobs, seat_requests, storage
+from app.services import (
+    admin_registrations,
+    cards,
+    exports,
+    handover,
+    institute_apply,
+    print_jobs,
+    seat_requests,
+    storage,
+)
 from app.services import focal as svc
 
 router = APIRouter(prefix="/focal", tags=["focal person"])
@@ -262,3 +271,14 @@ def reissue_request(
 ):
     admin_registrations.request_reissue(db, user, reg_id, body.reason, ip)
     db.commit()
+
+
+@router.get("/exports/students.xlsx")
+def students_export(db: Session = Depends(get_db), user: StaffUser = Depends(require_focal), ip=Depends(client_ip)):
+    data, name = exports.focal_students(db, user, ip)
+    db.commit()
+    return Response(
+        data,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store"},
+    )

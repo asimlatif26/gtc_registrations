@@ -4,7 +4,7 @@
 // Everything is scoped server-side to the signed-in focal person's institute.
 import { useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { api, ApiError, imageUrl, tokens } from "@/lib/client";
+import { api, ApiError, download, imageUrl, tokens } from "@/lib/client";
 import {
   EVENT_DAYS,
   REG_STATUS_LABEL,
@@ -110,6 +110,9 @@ function Dashboard() {
           <Link className="rounded border px-3 py-2 hover:bg-neutral-50" href="/institute/profile">
             Institute profile
           </Link>
+          <Button variant="secondary" onClick={() => download("/focal/exports/students.xlsx", auth, "students.xlsx").catch(() => setError("Export failed."))}>
+            Export students
+          </Button>
           <Button
             variant="secondary"
             onClick={() => {

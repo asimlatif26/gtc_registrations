@@ -74,7 +74,7 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 | POST | `/admin/slips/generate` | `{count}` → blank slip PDF (4 × A6 per A4) |
 | POST | `/admin/slips/void` | Void slips (bulk or single) |
 | PATCH | `/admin/institutes/{id}/email-rule` | Switch institutional-email requirement on/off |
-| GET | `/admin/exports/security.xlsx` | Super-admin, logged, password-protected |
+| POST/GET | `/admin/exports/security` · `/admin/exports/security/{id}` | Super admin; makes the encrypted file and returns the password once; one download |
 | GET | `/admin/reports/institutes.xlsx` | Seats, approved, printed, handed over, entered |
 | GET | `/admin/reports/handover` | Approved / printed / handed over per institute |
 | GET | `/admin/reissue-requests` | Focal persons' re-issue requests |

@@ -12,7 +12,7 @@ from app.db import get_db
 from app.deps import client_ip, require_admin
 from app.models import RegistrationStatus, StaffRole, StaffUser
 from app.services import admin_registrations as regs
-from app.services import institute_apply, slips, staff
+from app.services import exports, institute_apply, slips, staff
 
 router = APIRouter(prefix="/admin", tags=["admin: registrations, slips"])
 
@@ -152,3 +152,24 @@ def deactivate_staff(
     out = staff.deactivate(db, admin, user_id, ip)
     db.commit()
     return out
+
+
+@router.post("/exports/security")
+def security_export(db: Session = Depends(get_db), admin: StaffUser = Depends(require_admin), ip=Depends(client_ip)):
+    """Makes the password-protected file. The password is in this response only; it is never stored."""
+    out = exports.security_export(db, admin, ip)
+    db.commit()
+    return {k: out[k] for k in ("id", "password", "rows", "file_name")}
+
+
+@router.get("/exports/security/{export_id}")
+def security_download(
+    export_id: str, db: Session = Depends(get_db), admin: StaffUser = Depends(require_admin), ip=Depends(client_ip)
+):
+    data = exports.take_security_file(db, admin, export_id, ip)
+    db.commit()
+    return Response(
+        data,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="GTC27_security.xlsx"', "Cache-Control": "no-store"},
+    )

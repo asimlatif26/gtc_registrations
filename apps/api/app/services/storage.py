@@ -53,3 +53,7 @@ def put_at(key: str, data: bytes, content_type: str = "application/octet-stream"
     """Store at a fixed key (event logos). Everything personal uses put() with random keys."""
     get_s3().put_object(Bucket=get_settings().s3_bucket_private, Key=key, Body=data, ContentType=content_type)
     return key
+
+
+def delete(key: str) -> None:
+    get_s3().delete_object(Bucket=get_settings().s3_bucket_private, Key=key)
