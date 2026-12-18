@@ -1,0 +1,67 @@
+"""Daily pending digest to focal persons (REQUIREMENTS.md §7). Run once a day (cron, ~09:00 PKT):
+    uv run python -m app.scripts.send_pending_digest
+Idempotent per institute per Pakistan day (audit_log `digest.sent`), so a second run the same day sends nothing."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.config import get_settings
+from app.models import AuditLog, Event, EventInstitute, EventInstituteStatus
+from app.services import audit, notify, seats
+from app.services import focal as focal_svc
+
+PKT = ZoneInfo("Asia/Karachi")
+
+
+def _start_of_pkt_day(now: datetime) -> datetime:
+    local = now.astimezone(PKT)
+    return datetime.combine(local.date(), time.min, tzinfo=PKT).astimezone(UTC)
+
+
+def send_pending_digests(db: Session, now: datetime | None = None) -> int:
+    now = now or datetime.now(UTC)
+    ev = db.scalars(select(Event).where(Event.is_active)).first()
+    if not ev or (ev.focal_approval_closes_at and now > ev.focal_approval_closes_at + timedelta(days=1)):
+        return 0
+    day_start = _start_of_pkt_day(now)
+    base = get_settings().public_base_url
+    sent = 0
+    eis = db.scalars(
+        select(EventInstitute).where(
+            EventInstitute.event_id == ev.id, EventInstitute.status == EventInstituteStatus.approved
+        )
+    ).unique()
+    for ei in eis:
+        c = focal_svc.counts(db, ei.id)
+        if c["submitted"] == 0:
+            continue
+        already = db.scalars(
+            select(AuditLog.id).where(
+                AuditLog.action == "digest.sent", AuditLog.entity_id == str(ei.id), AuditLog.at >= day_start
+            )
+        ).first()
+        if already:
+            continue
+        used = seats.seats_used(db, ei.id)
+        left = max(ei.seat_quota - used, 0)
+        lines = [
+            f"{c['submitted']} student(s) are waiting for your review.",
+            f"Seats: {used} of {ei.seat_quota} used, {left} left. Waitlist: {c['waitlisted']}.",
+        ]
+        if ev.focal_approval_closes_at:
+            close = ev.focal_approval_closes_at.astimezone(PKT).strftime("%d %b %Y, %H:%M")
+            lines.append(f"Approvals close {close} (PKT).")
+        lines.append(f"\nReview them: {base}/institute")
+        notify.send_email(
+            ei.focal_person.official_email,
+            f"GTC 2027: {c['submitted']} student(s) waiting for review",
+            "\n".join(lines),
+        )
+        audit.log(db, "digest.sent", "event_institute", ei.id, data={"pending": c["submitted"]})
+        sent += 1
+    return sent

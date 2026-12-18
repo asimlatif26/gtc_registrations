@@ -183,3 +183,41 @@ export const EVENT_DAYS = [
   { n: 2, label: "Wed 20 Jan" },
   { n: 3, label: "Thu 21 Jan" },
 ];
+
+export type SeatRequest = {
+  id: string;
+  requested_extra: number;
+  reason: string | null;
+  status: "pending" | "approved" | "partially_approved" | "rejected";
+  granted: number | null;
+  created_at: string;
+  decided_at: string | null;
+  institute?: { id: string; short_name: string; name: string };
+  seat_quota?: number;
+};
+
+export type InstituteProfile = {
+  name: string;
+  short_name: string;
+  short_code: string;
+  colour_hex: string | null;
+  logo_url: string | null;
+  lost_found_address: string;
+  lost_found_phone: string;
+  email_domains: string[];
+  approved_count: number;
+};
+
+export type AdminInstituteRow = {
+  id: string;
+  name: string;
+  short_name: string;
+  short_code: string;
+  colour_hex: string | null;
+  seat_quota: number;
+  seats_used: number;
+  join_code: string | null;
+  require_institutional_email: boolean;
+  counts: Record<RegistrationStatus, number>;
+  pending_seat_request: { id: string; requested_extra: number; reason: string | null } | null;
+};

@@ -633,9 +633,26 @@ def admin_institutes(db: Session) -> list[dict]:
                 "seats_used": seats.seats_used(db, ei.id),
                 "join_code": ei.join_code,
                 "require_institutional_email": ei.institute.require_institutional_email,
+                "counts": _registration_counts(db, ei.id),
+                "pending_seat_request": _pending_seat_request(db, ei.id),
             }
         )
     return rows
+
+
+def _registration_counts(db: Session, ei_id: uuid.UUID) -> dict[str, int]:
+    from app.services.focal import counts  # late import: focal imports this module
+
+    return counts(db, ei_id)
+
+
+def _pending_seat_request(db: Session, ei_id: uuid.UUID) -> dict | None:
+    from app.models import SeatRequest
+
+    sr = db.scalars(
+        select(SeatRequest).where(SeatRequest.event_institute_id == ei_id, SeatRequest.status == "pending")
+    ).first()
+    return {"id": sr.id, "requested_extra": sr.requested_extra, "reason": sr.reason} if sr else None
 
 
 def lookup_join_code(db: Session, code: str) -> EventInstitute:

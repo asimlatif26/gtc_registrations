@@ -343,3 +343,56 @@ def promote_waitlist(db: Session, ei_id: uuid.UUID) -> Registration | None:
         "A seat became free at your institute. Your registration is back with your focal person for review.",
     )
     return nxt
+
+
+# --- Institute profile and poster ------------------------------------------------------------------------------------
+def profile(db: Session, user: StaffUser) -> dict:
+    ei = my_event_institute(db, user)
+    inst = ei.institute
+    return {
+        "name": inst.name,
+        "short_name": inst.short_name,
+        "short_code": inst.short_code,
+        "colour_hex": inst.colour_hex,
+        "logo_url": f"/join/{ei.join_code}/logo.png" if ei.join_code and inst.logo_key else None,
+        "lost_found_address": inst.lost_found_address,
+        "lost_found_phone": inst.lost_found_phone,
+        "email_domains": inst.email_domains,
+        "approved_count": counts(db, ei.id)["approved"],
+    }
+
+
+def update_profile(db: Session, user: StaffUser, address: str, phone: str, domains: list[str], ip=None) -> dict:
+    """Address/phone are printed on card backs; issued cards keep their theme_snapshot (PROJECT_RULES.md §6), so the
+    dashboard warns that already printed cards need a reprint to show the change."""
+    ei = my_event_institute(db, user)
+    inst = ei.institute
+    changed = {
+        k: True
+        for k, old, new in (
+            ("lost_found_address", inst.lost_found_address, address),
+            ("lost_found_phone", inst.lost_found_phone, phone),
+            ("email_domains", inst.email_domains, domains),
+        )
+        if old != new
+    }
+    inst.lost_found_address, inst.lost_found_phone, inst.email_domains = address, phone, domains
+    if changed:
+        audit.log(db, "institute.profile_update", "institute", inst.id, actor_staff_id=user.id, ip=ip, data=changed)
+    return profile(db, user)
+
+
+def poster_qr_svg(db: Session, user: StaffUser) -> str:
+    """QR of the registration link for the printable A4 poster. The link is public, so no secret is involved."""
+    import io
+
+    import segno
+
+    ei = my_event_institute(db, user)
+    link = inst_svc.join_link(ei.join_code)
+    if not link:
+        raise AppError("NOT_FOUND", "No registration link yet.", 404)
+    buf = io.BytesIO()
+    # Standalone SVG (with xmlns) so it works as an <img> source, not only inline in HTML.
+    segno.make(link, error="m", micro=False).save(buf, kind="svg", scale=10, border=4, xmldecl=False)
+    return buf.getvalue().decode()

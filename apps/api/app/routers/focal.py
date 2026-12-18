@@ -10,8 +10,9 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.deps import client_ip, require_focal
 from app.models import RegistrationStatus, StaffUser
+from app.schemas.institutes import InstituteProfileIn, SeatRequestIn
 from app.services import focal as svc
-from app.services import institute_apply
+from app.services import institute_apply, seat_requests
 
 router = APIRouter(prefix="/focal", tags=["focal person"])
 
@@ -111,3 +112,36 @@ def revoke(reg_id: uuid.UUID, body: ReasonIn, db: Session = Depends(get_db), use
     reg = svc.revoke(db, user, reg_id, body.reason)
     db.commit()
     return {"id": reg.id, "status": reg.status}
+
+
+@router.get("/institute")
+def get_profile(db: Session = Depends(get_db), user: StaffUser = Depends(require_focal)):
+    return svc.profile(db, user)
+
+
+@router.patch("/institute")
+def patch_profile(
+    body: InstituteProfileIn, db: Session = Depends(get_db), user=Depends(require_focal), ip=Depends(client_ip)
+):
+    out = svc.update_profile(db, user, body.lost_found_address, body.lost_found_phone, body.email_domains, ip)
+    db.commit()
+    return out
+
+
+@router.get("/poster-qr.svg")
+def poster_qr(db: Session = Depends(get_db), user: StaffUser = Depends(require_focal)):
+    return Response(svc.poster_qr_svg(db, user), media_type="image/svg+xml", headers={"Cache-Control": "no-store"})
+
+
+@router.get("/seat-requests")
+def my_seat_requests(db: Session = Depends(get_db), user: StaffUser = Depends(require_focal)):
+    return seat_requests.mine(db, user)
+
+
+@router.post("/seat-requests", status_code=201)
+def create_seat_request(
+    body: SeatRequestIn, db: Session = Depends(get_db), user=Depends(require_focal), ip=Depends(client_ip)
+):
+    out = seat_requests.create(db, user, body.extra, body.reason, ip)
+    db.commit()
+    return out

@@ -9,8 +9,16 @@ from app.db import get_db
 from app.deps import client_ip, require_admin
 from app.errors import AppError
 from app.models import AuditLog, EventInstituteStatus, Person, StaffUser
-from app.schemas.institutes import ApplicationOut, ApproveIn, ColourCheckIn, EmailRuleIn, ReasonIn, SeatsIn
-from app.services import audit, institute_colour, storage
+from app.schemas.institutes import (
+    ApplicationOut,
+    ApproveIn,
+    ColourCheckIn,
+    EmailRuleIn,
+    ReasonIn,
+    SeatDecisionIn,
+    SeatsIn,
+)
+from app.services import audit, institute_colour, seat_requests, storage
 from app.services import institute_apply as svc
 
 router = APIRouter(prefix="/admin", tags=["admin: institutes"])
@@ -171,3 +179,23 @@ def colour_check(body: ColourCheckIn, db: Session = Depends(get_db), admin: Staf
         svc.admin_get(db, body.exclude_event_institute_id).institute_id if body.exclude_event_institute_id else None
     )
     return institute_colour.check_colour(body.colour_hex, svc.other_active_colours(db, exclude))
+
+
+@router.get("/seat-requests")
+def list_seat_requests(
+    status: str | None = "pending", db: Session = Depends(get_db), admin: StaffUser = Depends(require_admin)
+):
+    return seat_requests.admin_list(db, status or None)
+
+
+@router.post("/seat-requests/{sr_id}/decide")
+def decide_seat_request(
+    sr_id: uuid.UUID,
+    body: SeatDecisionIn,
+    db: Session = Depends(get_db),
+    admin: StaffUser = Depends(require_admin),
+    ip=Depends(client_ip),
+):
+    out = seat_requests.decide(db, sr_id, body.granted, body.note, admin, ip)
+    db.commit()
+    return out

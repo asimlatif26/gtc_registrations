@@ -56,11 +56,11 @@ Web
 ## Phase 2 — Registration + focal approval (22–27 Dec) → M2
 - [~] (P1) `/join/{code}`; institutional-email domain check at OTP step (admin can switch off per institute); student form; deadline enforcement — API + web (`/join`, `/join/[code]`, `/me`) done; browser-tested end to end
 - [x] (P1) Student ID card upload (JPEG/PNG only, DECISIONS Q2 → re-encoded + AES-GCM encrypted) + enrollment number (unique per institute)
-- [~] (P1) Focal dashboard: Overview (seats, link, poster), Pending (with ID card viewer), Approved, Waitlist, Profile — API + web `/institute` (overview, link, Pending with ID card viewer, Approved, Waitlist, bulk approve) done; printable poster and Profile tab to do
+- [x] (P1) Focal dashboard: Overview (seats, link, poster), Pending (with ID card viewer), Approved, Waitlist, Profile — API + web `/institute` (overview, link, Pending with ID card viewer, Approved, Waitlist, bulk approve) done; printable A4 poster with QR (`/institute/poster`) and Profile (`/institute/profile`) done
 - [x] (P1) Seat-limited approval for **students only** (default 50) with row lock; bulk approve; waitlist auto-promotion (back to Pending, focal approves)
-- [ ] (P1) Seat requests (focal → admin)
-- [ ] (P1) Admin seat dashboard (all institutes: quota, used, pending, waitlist)
-- [~] (P1) Emails: application decisions, student status changes, daily pending digest to focal persons — student status emails done; daily digest to do
+- [x] (P1) Seat requests (focal → admin): one pending at a time, grant all/part/none, granted seats promote the waitlist
+- [x] (P1) Admin seat dashboard (all institutes: quota, used, pending, waitlist) — `/admin/seats`, quota edit inline
+- [x] (P1) Emails: application decisions, student status changes, daily pending digest to focal persons (`app.scripts.send_pending_digest`, once per PKT day; cron on the server once hosting exists)
 - [x] (P1) Concurrency test: two focal sessions approving the last seat at the same time → exactly one succeeds (`tests/test_seat_concurrency.py`, verified to fail without the lock)
 
 ## Phase 3 — Cards and printing (26 Dec – 2 Jan) → M3

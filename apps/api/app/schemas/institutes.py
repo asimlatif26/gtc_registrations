@@ -10,6 +10,27 @@ DOMAIN_RE = re.compile(r"^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+
 HEX_RE = r"^#[0-9A-Fa-f]{6}$"
 
 
+def clean_address(v: str) -> str:
+    """Lost-and-found address printed on the card back: at most 3 lines of 60 characters."""
+    lines = [ln.strip() for ln in v.strip().splitlines() if ln.strip()]
+    if len(lines) > 3:
+        raise ValueError("Use at most 3 lines.")
+    if any(len(ln) > 60 for ln in lines):
+        raise ValueError("Keep each line under 60 characters so it fits on the card.")
+    return "\n".join(lines)
+
+
+def clean_domains(v: list[str]) -> list[str]:
+    out = []
+    for d in v:
+        d = d.strip().lower().lstrip("@")
+        if not DOMAIN_RE.match(d):
+            raise ValueError(f"'{d}' is not a valid email domain (e.g. stu.example.edu.pk).")
+        if d not in out:
+            out.append(d)
+    return out
+
+
 class OtpRequest(BaseModel):
     email: EmailStr
 
@@ -46,24 +67,12 @@ class InstituteIn(BaseModel):
     @field_validator("lost_found_address")
     @classmethod
     def _addr(cls, v: str) -> str:
-        lines = [ln.strip() for ln in v.strip().splitlines() if ln.strip()]
-        if len(lines) > 3:
-            raise ValueError("Use at most 3 lines.")
-        if any(len(ln) > 60 for ln in lines):
-            raise ValueError("Keep each line under 60 characters so it fits on the card.")
-        return "\n".join(lines)
+        return clean_address(v)
 
     @field_validator("email_domains")
     @classmethod
     def _domains(cls, v: list[str]) -> list[str]:
-        out = []
-        for d in v:
-            d = d.strip().lower().lstrip("@")
-            if not DOMAIN_RE.match(d):
-                raise ValueError(f"'{d}' is not a valid email domain (e.g. stu.example.edu.pk).")
-            if d not in out:
-                out.append(d)
-        return out
+        return clean_domains(v)
 
 
 class FocalIn(BaseModel):
@@ -158,3 +167,31 @@ class StaffLoginIn(BaseModel):
 class SetPasswordIn(BaseModel):
     token: str
     password: str = Field(min_length=10, max_length=200)
+
+
+class InstituteProfileIn(BaseModel):
+    """What a focal person may change themselves (INSTITUTES_AND_FOCAL_PERSONS.md §5.7)."""
+
+    lost_found_address: str = Field(min_length=5, max_length=300)
+    lost_found_phone: str = Field(min_length=7, max_length=20)
+    email_domains: list[str] = Field(default_factory=list, max_length=10)
+
+    @field_validator("lost_found_address")
+    @classmethod
+    def _addr(cls, v: str) -> str:
+        return clean_address(v)
+
+    @field_validator("email_domains")
+    @classmethod
+    def _domains(cls, v: list[str]) -> list[str]:
+        return clean_domains(v)
+
+
+class SeatRequestIn(BaseModel):
+    extra: int = Field(ge=1, le=500)
+    reason: str = Field(min_length=3, max_length=1000)
+
+
+class SeatDecisionIn(BaseModel):
+    granted: int = Field(ge=0, le=2000)
+    note: str | None = Field(default=None, max_length=1000)

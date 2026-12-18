@@ -13,7 +13,9 @@ import {
   type FocalRow,
   type RegistrationStatus,
 } from "@/lib/types";
+import Link from "next/link";
 import { Button, ErrorBox } from "@/components/ui";
+import { SeatRequestBox } from "@/components/seat-request";
 
 const auth = { focal: true };
 
@@ -95,15 +97,23 @@ function Dashboard() {
             <p className="text-sm text-neutral-600">{ov.institute.name}</p>
           </div>
         </div>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            tokens.setFocal(null);
-            router.replace("/institute/login");
-          }}
-        >
-          Sign out
-        </Button>
+        <nav className="flex flex-wrap items-center gap-2 text-sm">
+          <Link className="rounded border px-3 py-2 hover:bg-neutral-50" href="/institute/poster">
+            Poster
+          </Link>
+          <Link className="rounded border px-3 py-2 hover:bg-neutral-50" href="/institute/profile">
+            Institute profile
+          </Link>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              tokens.setFocal(null);
+              router.replace("/institute/login");
+            }}
+          >
+            Sign out
+          </Button>
+        </nav>
       </header>
 
       <section className="grid gap-4 md:grid-cols-[1fr_1.4fr]">
@@ -120,6 +130,7 @@ function Dashboard() {
           <p className="text-sm text-neutral-600">
             {ov.seats_left} left · {ov.counts.submitted} pending · {ov.counts.waitlisted} waitlisted
           </p>
+          <SeatRequestBox onChange={refresh} />
           {ov.approval_closes_at && (
             <p className="text-xs text-neutral-500">
               Approvals close {new Date(ov.approval_closes_at).toLocaleString("en-GB", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" })} (PKT)

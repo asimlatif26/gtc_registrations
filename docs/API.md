@@ -49,8 +49,9 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 | GET | `/focal/registrations/{id}/photo.jpg?thumb=` | Photo (full size audit-logged) |
 | POST | `/focal/handovers` | `{ids}` or `{token}` (scanned) — required step |
 | GET | `/focal/handovers/pending` | Approved cards not yet handed over |
-| GET/PATCH | `/focal/institute` | Profile: address, phone, logo, email domains |
-| POST | `/focal/seat-requests` | `{extra, reason}` |
+| GET/PATCH | `/focal/institute` | Profile: address, phone, email domains (logo/colour via organizers) |
+| GET | `/focal/poster-qr.svg` | QR of the registration link for the A4 poster |
+| GET/POST | `/focal/seat-requests` | `{extra, reason}`; one pending at a time |
 | GET | `/focal/exports/students.xlsx` | Own students, **no CNIC** |
 
 ## Admin
@@ -63,7 +64,7 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 | PATCH | `/admin/institutes/{id}/seats` | `{seat_quota}` (≥ used) |
 | PATCH | `/admin/institutes/{id}/colour` | |
 | POST | `/admin/institutes/{id}/replace-focal` · `/suspend` | |
-| GET/POST | `/admin/seat-requests` · `/{id}/decide` | |
+| GET/POST | `/admin/seat-requests?status=` · `/{id}/decide` | `{granted, note}`: 0 = decline, partial allowed; raises quota under the seat lock |
 | GET | `/admin/registrations` | All, filters incl. institute and route |
 | POST | `/admin/registrations/{id}/approve` · `/reject` · `/reissue` · `/revoke` | Admin override on any route |
 | POST | `/admin/walk-ins/{id}/approve` | Approve a desk walk-in (S5) |
