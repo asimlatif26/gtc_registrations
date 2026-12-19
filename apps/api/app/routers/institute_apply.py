@@ -164,8 +164,10 @@ def join_logo(code: str, db: Session = Depends(get_db)):
 @router.post("/auth/staff/login")
 def staff_login(body: StaffLoginIn, db: Session = Depends(get_db)):
     token = auth.login(db, body.username, body.password)
+    user = auth.staff_for_token(db, token)
     db.commit()
-    return {"access_token": token, "token_type": "bearer"}
+    # role lets the sign-in pages send each account to its own area (organizers, focal persons, desk, gate)
+    return {"access_token": token, "token_type": "bearer", "role": user.role.value}
 
 
 @router.post("/auth/staff/set-password", status_code=204)

@@ -1,6 +1,5 @@
 "use client";
 // Admin approves walk-ins entered at the help desk (DECISIONS S5). Seat rules apply.
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, tokens } from "@/lib/client";
@@ -25,9 +24,6 @@ export default function WalkInsPage() {
   }, [router, version]);
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-6 py-10">
-      <Link href="/admin/institutes" className="text-sm text-green-800 underline">
-        ← Institutes
-      </Link>
       <h1 className="text-2xl font-semibold">Walk-ins</h1>
       <ErrorBox message={error} />
       <ul className="divide-y rounded-lg border text-sm">

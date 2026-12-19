@@ -1,7 +1,6 @@
 "use client";
 // Admin: event staff accounts (gate, desk, viewer; admins by super admin). People set their own password from the
 // emailed link. Deactivating signs them out everywhere at once (lost phone).
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, tokens } from "@/lib/client";
@@ -30,9 +29,6 @@ export default function StaffPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-6 py-10">
-      <Link href="/admin/institutes" className="text-sm text-green-800 underline">
-        ← Institutes
-      </Link>
       <h1 className="text-2xl font-semibold">Staff accounts</h1>
       <ErrorBox message={error} />
       {notice && <p className="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-900">{notice}</p>}

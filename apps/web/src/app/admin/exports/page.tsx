@@ -1,7 +1,6 @@
 "use client";
 // Security Excel (SECURITY_PRIVACY.md §4): super admin only. The file holds full ID numbers, is password-protected,
 // and can be downloaded once. The password is shown here once and never stored: send it separately from the file.
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, download, tokens } from "@/lib/client";
@@ -22,9 +21,6 @@ export default function ExportsPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-10">
-      <Link href="/admin/institutes" className="text-sm text-green-800 underline">
-        ← Institutes
-      </Link>
       <h1 className="text-2xl font-semibold">Security export</h1>
       <p className="text-sm text-neutral-600">
         Excel list of every approved attendee for event security, with full CNIC/B-Form/passport numbers and no photos.

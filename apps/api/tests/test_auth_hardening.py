@@ -104,3 +104,9 @@ def test_otp_requests_capped_per_day(db_session, clock):
     assert e.value.status == 429
     clock(hours=24)
     auth.request_otp(db_session, "cap@example.com", "institute_application")
+
+
+def test_login_response_includes_role(client, db_session, staff):
+    """The organizer sign-in page sends focal/desk/gate accounts to their own pages, so it needs the role."""
+    r = client.post("/auth/staff/login", json={"username": "lock@example.com", "password": "correct-horse-1"})
+    assert r.status_code == 200 and r.json()["role"] == staff.role.value

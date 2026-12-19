@@ -8,6 +8,12 @@ const sections = [
   { href: "/verify", label: "Check a card", note: "Scan or paste a card code" },
 ];
 
+const staff = [
+  { href: "/admin/login", label: "Organizers", note: "Admins and super admins" },
+  { href: "/desk", label: "Help desk", note: "Event-day lookup, walk-ins, slips" },
+  { href: "/gate", label: "Gate", note: "Scan cards (browser backup to the app)" },
+];
+
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-16">
@@ -26,6 +32,19 @@ export default function Home() {
           </li>
         ))}
       </ul>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-sm font-medium uppercase tracking-wide opacity-70">Staff sign in</h2>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {staff.map((s) => (
+            <li key={s.href}>
+              <Link href={s.href} className="block rounded-lg border border-neutral-300 p-3 text-sm hover:bg-neutral-50">
+                <span className="block font-medium">{s.label}</span>
+                <span className="block opacity-70">{s.note}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       <p className="text-xs opacity-60">Development build · local only</p>
     </main>
   );

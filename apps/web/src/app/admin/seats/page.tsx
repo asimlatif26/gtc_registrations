@@ -44,9 +44,6 @@ export default function AdminSeatsPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-10">
-      <Link href="/admin/institutes" className="text-sm text-green-800 underline">
-        ← Institutes
-      </Link>
       <h1 className="text-2xl font-semibold">Seats</h1>
       <p className="text-sm text-neutral-600">
         {rows.length} institutes · {totals.used} of {totals.quota} seats used · {totals.pending} pending review ·{" "}

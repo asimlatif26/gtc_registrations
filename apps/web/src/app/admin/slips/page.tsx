@@ -1,7 +1,6 @@
 "use client";
 // Paper entry slips (DECISIONS P1): generate a numbered stock with signed QRs, download to print 4 × A6 per A4 on
 // coloured paper, void unused slips after the event. Binding to a person happens at the help desk.
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, download, tokens } from "@/lib/client";
@@ -45,9 +44,6 @@ export default function SlipsPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-10">
-      <Link href="/admin/institutes" className="text-sm text-green-800 underline">
-        ← Institutes
-      </Link>
       <h1 className="text-2xl font-semibold">Paper entry slips</h1>
       <p className="text-sm text-neutral-600">
         For walk-ins, lost and corrected cards on event days. Each slip has its own signed QR but no person until the
