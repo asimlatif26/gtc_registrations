@@ -1,6 +1,15 @@
 # DECISIONS.md — Organizer answers
 
-Three rounds so far. Later rounds override earlier ones. Current state of each topic is in the **Active** column.
+Six rounds so far. Later rounds override earlier ones. Current state of each topic is in the **Active** column.
+
+---
+
+## Round 6 — Event-day setup (19 Dec 2026)
+| # | Answer | Effect |
+|---|---|---|
+| R1 | Gate APK is **built locally with Android Studio's SDK** (no Expo account) | `apps/scanner/scripts/build-apk.sh`; release key kept outside git (VERIFIER_APP.md §9) |
+| R2 | Staff login: **keep password + 5-try lockout for now** | TOTP not added; may be revisited before the event |
+| R3 | Public /verify: **keep the rate limit only for now** (20 checks per IP per hour) | No CAPTCHA provider |
 
 ---
 
