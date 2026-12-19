@@ -28,6 +28,7 @@ LAYOUTS = {
     "alignment": ("pdf", "Alignment test page"),
     "cr80_single": ("pdf", "Single cards (PVC printer)"),
     "png_zip": ("zip", "PNG images (ZIP)"),
+    "jpeg_zip": ("zip", "JPEG images (ZIP)"),
 }
 SELECTIONS = ("new", "all", "selected", "reissued")
 SORTS = ("name", "department")
@@ -140,6 +141,8 @@ def _build(db: Session, job: PrintJob) -> tuple[bytes, str]:
     fronts, backs = [r[1] for r in rendered], [r[2] for r in rendered]
     if job.layout == "png_zip":
         return print_layouts.png_zip(rendered), "zip"
+    if job.layout == "jpeg_zip":
+        return print_layouts.jpeg_zip(rendered), "zip"
     if job.layout == "cr80_single":
         return print_layouts.cr80_single(fronts, backs), "pdf"
     mode = job.layout.removeprefix("a4_9up_")

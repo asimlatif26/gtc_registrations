@@ -5,6 +5,7 @@ so later profile edits never silently change an issued card (PROJECT_RULES.md §
 
 from __future__ import annotations
 
+import logging
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -14,8 +15,10 @@ from sqlalchemy.orm import Session
 from app.errors import AppError
 from app.models import Card, Category, Event, EventInstitute, Person, Registration
 from app.models import RegistrationStatus as RS
-from app.services import audit, card_render, institute_colour, qr, storage
+from app.services import audit, card_render, institute_colour, qr, signing_keys, storage
 from app.services.keyring import get_keyring
+
+log = logging.getLogger(__name__)
 
 CATEGORY_LABEL = {"ST": "STUDENT", "FP": "FOCAL PERSON"}
 
@@ -118,6 +121,21 @@ def issue(db: Session, reg: Registration, actor_id: uuid.UUID | None = None) -> 
 
 def ensure(db: Session, reg: Registration) -> Card:
     return current(db, reg.id) or issue(db, reg)
+
+
+def issue_at_approval(db: Session, reg: Registration, actor_id: uuid.UUID | None = None) -> Card | None:
+    """Every approved registration gets its card (signed QR + frozen theme) straight away, so its files can be
+    downloaded at any time. Images are rendered on first download. A problem (name too long for the card, no signing
+    key) never blocks the approval: the card is issued later, on first preview, print or download."""
+    if current(db, reg.id):
+        return current(db, reg.id)
+    try:
+        return issue(db, reg, actor_id)
+    except AppError as e:
+        log.warning("card not issued at approval for %s: %s", reg.id, e.code)
+    except signing_keys.KeyError_:
+        log.exception("card not issued at approval for %s: signing key problem", reg.id)
+    return None
 
 
 def pngs(db: Session, card: Card) -> card_render.RenderedCard:

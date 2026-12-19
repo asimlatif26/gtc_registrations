@@ -525,12 +525,26 @@ function CardPreview({ id }: { id: string }) {
       {failed ? (
         <span className="text-sm text-red-700">{failed}</span>
       ) : urls ? (
-        <div className="grid grid-cols-2 gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={urls.front} alt="Card front" className="w-full rounded border" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={urls.back} alt="Card back" className="w-full rounded border" />
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={urls.front} alt="Card front" className="w-full rounded border" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={urls.back} alt="Card back" className="w-full rounded border" />
+          </div>
+          <Button
+            variant="secondary"
+            className="self-start py-1"
+            onClick={() =>
+              download(`/focal/registrations/${id}/card.zip`, auth, "card.zip").catch(() =>
+                setFailed("The card images could not be downloaded."),
+              )
+            }
+          >
+            Download card (JPEG)
+          </Button>
+          <span className="text-xs text-neutral-500">Front and back, 300 DPI. Downloading counts as printing this card.</span>
+        </>
       ) : (
         <span className="text-sm text-neutral-500">Preparing preview…</span>
       )}

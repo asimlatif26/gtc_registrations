@@ -12,7 +12,7 @@ from app.db import get_db
 from app.deps import client_ip, require_admin
 from app.models import RegistrationStatus, StaffRole, StaffUser
 from app.services import admin_registrations as regs
-from app.services import exports, institute_apply, slips, staff
+from app.services import card_downloads, exports, institute_apply, slips, staff
 
 router = APIRouter(prefix="/admin", tags=["admin: registrations, slips"])
 
@@ -50,6 +50,28 @@ def approve(reg_id: uuid.UUID, db: Session = Depends(get_db), admin=Depends(requ
     reg = regs.approve(db, admin, reg_id, ip)
     db.commit()
     return {"id": reg.id, "status": reg.status, "attendee_code": reg.attendee_code}
+
+
+@router.get("/registrations/{reg_id}/card/{side}.jpg")
+def card_jpeg(
+    reg_id: uuid.UUID, side: str, db: Session = Depends(get_db), admin=Depends(require_admin), ip=Depends(client_ip)
+):
+    return _card_file(db, admin, reg_id, side, ip)
+
+
+@router.get("/registrations/{reg_id}/card.zip")
+def card_zip(reg_id: uuid.UUID, db: Session = Depends(get_db), admin=Depends(require_admin), ip=Depends(client_ip)):
+    return _card_file(db, admin, reg_id, "zip", ip)
+
+
+def _card_file(db: Session, admin: StaffUser, reg_id: uuid.UUID, fmt: str, ip) -> Response:
+    data, mime, name = card_downloads.card_file(db, admin, regs._get(db, reg_id), fmt, ip)
+    db.commit()
+    return Response(
+        data,
+        media_type=mime,
+        headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store"},
+    )
 
 
 @router.post("/registrations/{reg_id}/reissue")

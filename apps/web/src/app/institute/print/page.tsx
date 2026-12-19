@@ -16,6 +16,7 @@ const LAYOUTS = [
   { v: "a4_9up_backs", label: "A4, backs only", hint: "Second pass of the manual method." },
   { v: "cr80_single", label: "Single cards (PVC card printer)", hint: "One card per page, 54 × 85.6 mm." },
   { v: "png_zip", label: "PNG images (ZIP)", hint: "300 DPI images of each side, for a print shop." },
+  { v: "jpeg_zip", label: "JPEG images (ZIP)", hint: "300 DPI JPEGs of each side (smaller files), for a print shop." },
 ];
 const SELECTIONS = [
   { v: "new", label: "New cards (not printed yet)" },

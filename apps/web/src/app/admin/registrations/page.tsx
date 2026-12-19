@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, ApiError, tokens } from "@/lib/client";
+import { api, ApiError, download, tokens } from "@/lib/client";
 import { REG_STATUS_LABEL, type AdminRegistration } from "@/lib/types";
 import { Button, ErrorBox, inputCls } from "@/components/ui";
 
@@ -91,6 +91,13 @@ export default function AdminRegistrationsPage() {
                 )}
                 {r.status === "approved" && (
                   <span className="flex gap-1">
+                    <Button
+                      className="py-1"
+                      variant="secondary"
+                      onClick={() => download(`/admin/registrations/${r.id}/card.zip`, auth, "card.zip").catch((e) => setError(e.message))}
+                    >
+                      Card JPEG
+                    </Button>
                     <Button className="py-1" variant="secondary" onClick={() => act(r, "reissue")}>
                       Re-issue
                     </Button>

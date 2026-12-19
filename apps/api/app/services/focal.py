@@ -28,7 +28,7 @@ from app.models import (
     StaffUser,
 )
 from app.models import RegistrationStatus as RS
-from app.services import audit, codes, documents, notify, seats, storage
+from app.services import audit, cards, codes, documents, notify, seats, storage
 from app.services import institute_apply as inst_svc
 from app.services import registration as reg_svc
 
@@ -220,6 +220,7 @@ def _approve_locked(db: Session, ei: EventInstitute, reg: Registration, user: St
         reg.attendee_code = _next_attendee_code(db, ei)
     reg.card_version = max(reg.card_version, 1)
     db.flush()  # next attendee code in a bulk approval sees this one
+    cards.issue_at_approval(db, reg, user.id)
     audit.log(
         db,
         "registration.approve",
@@ -443,5 +444,7 @@ def ensure_focal_registration(db: Session, ei: EventInstitute, actor_id: uuid.UU
     db.add(reg)
     db.flush()
     reg.attendee_code = _next_attendee_code(db, ei)
+    db.flush()
+    cards.issue_at_approval(db, reg, actor_id)
     audit.log(db, "registration.focal_card", "registration", reg.id, actor_staff_id=actor_id)
     return reg

@@ -44,7 +44,8 @@ Not done yet in this slice (tracked in PLAN.md): staff TOTP (password only for n
 - 🟢 A focal person can't also register as a student.
 
 ## Cards, hand-over and slips (built 19 Dec, guesses to confirm)
-- 🟢 A card is issued (QR signed, institute details frozen) the first time it is needed after approval: preview, print or roster. Profile changes after that need a re-issue to show on the card.
+- 🟢 A card is issued (QR signed, institute details frozen) **at approval** (changed 19 Dec: every approved student has a card file). If that fails (name too long, signing key problem) the approval still goes through and the card is issued on first preview, print or download. Profile changes after that need a re-issue to show on the card.
+- 🟢 Card JPEG downloads (one student, focal person or admin) count as printing: the card is marked printed and can be handed over. The on-screen preview does not count.
 - 🟢 Only printed cards can be marked handed over; a re-issue clears the hand-over (the new card must be handed over).
 - 🟢 The focal person's own card is created when the institute is approved (no seat) and is printed with the students' cards. Only organizers can change it.
 - 🟢 A focal person can undo a mistaken hand-over tick (audit-logged).

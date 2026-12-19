@@ -116,8 +116,15 @@ no filters/group photos, ≥ 600 × 750 px. Server checks one face, face size, b
 ### 7.2 Single CR80 (PVC card printers)
 One card per 2 pages (front, back), 54 × 85.6 mm page size, optional 2 mm bleed.
 
-### 7.3 PNG ZIP
-`0001_GTC27-QAU-00041-K_front.png`, `…_back.png`, 300 DPI.
+### 7.3 PNG ZIP and JPEG ZIP
+`0001_GTC27-QAU-00041-K_front.png`, `…_back.png`, 300 DPI. Same as JPEG (`jpeg_zip`, quality 95, no chroma
+subsampling so the QR stays crisp): `0001_GTC27-QAU-00041-K_front.jpg`, `…_back.jpg`.
+
+### 7.3a One student's card as JPEG
+Every approved registration gets its card (signed QR + frozen theme) **at approval**; images are rendered on first
+use and cached per version. The focal person (own institute) and admins (any institute) can download one student's
+card at any time: `GTC27-QAU-00041-K_Ali_Raza_front.jpg` / `_back.jpg`, or both in one ZIP. A download counts as
+printing (sets "printed", so the card can be handed over) and is audit-logged; the on-screen preview does not.
 
 ### 7.4 Print job options
 New since last print (default) · all approved · selected · re-issued only. Sort by name or department/programme.

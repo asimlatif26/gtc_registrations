@@ -51,6 +51,7 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 | GET | `/focal/handovers/pending` | Printed-not-handed-over and not-printed lists |
 | POST | `/focal/handovers/{id}/undo` | Undo a mistaken tick |
 | GET | `/focal/cards/status` · `/focal/registrations/{id}/card/{front,back}.png` | Counts; card previews |
+| GET | `/focal/registrations/{id}/card/{front,back}.jpg` · `/focal/registrations/{id}/card.zip` | Card as 300 DPI JPEG (own institute, approved only; counts as printed; audit-logged) |
 | GET/PATCH | `/focal/institute` | Profile: address, phone, email domains (logo/colour via organizers) |
 | GET | `/focal/poster-qr.svg` | QR of the registration link for the A4 poster |
 | GET/POST | `/focal/seat-requests` | `{extra, reason}`; one pending at a time |
@@ -69,6 +70,7 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 | GET/POST | `/admin/seat-requests?status=` · `/{id}/decide` | `{granted, note}`: 0 = decline, partial allowed; raises quota under the seat lock |
 | GET | `/admin/registrations` | All, filters incl. institute and route |
 | POST | `/admin/registrations/{id}/approve` · `/reject` · `/reissue` · `/revoke` | Admin override on any route |
+| GET | `/admin/registrations/{id}/card/{front,back}.jpg` · `/admin/registrations/{id}/card.zip` | Any institute's card as JPEG (approved only; counts as printed; audit-logged) |
 | POST | `/admin/walk-ins/{id}/approve` | Approve a desk walk-in (S5) |
 | POST | `/admin/print-jobs` | Any institute's cards, on request |
 | POST | `/admin/slips/generate` | `{count}` → blank slip PDF (4 × A6 per A4) |

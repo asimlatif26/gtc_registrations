@@ -159,6 +159,23 @@ def cr80_single(fronts: Sequence[bytes], backs: Sequence[bytes]) -> bytes:
     return _pdf(pages)
 
 
+def to_jpeg(png: bytes) -> bytes:
+    """A card side as JPEG at 300 DPI (same pixels as the PNG; quality 95 keeps the QR crisp)."""
+    buf = io.BytesIO()
+    _card_img(png).save(buf, "JPEG", quality=95, dpi=(DPI, DPI), subsampling=0)
+    return buf.getvalue()
+
+
+def jpeg_zip(items: Sequence[tuple[str, bytes, bytes]]) -> bytes:
+    """items: (attendee_code, front_png, back_png) -> 0001_<code>_front.jpg ... (JPEG option, §7.3)."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:  # JPEGs are already compressed
+        for n, (code, f, b) in enumerate(items, 1):
+            z.writestr(f"{n:04d}_{code}_front.jpg", to_jpeg(f))
+            z.writestr(f"{n:04d}_{code}_back.jpg", to_jpeg(b))
+    return buf.getvalue()
+
+
 def png_zip(items: Sequence[tuple[str, bytes, bytes]]) -> bytes:
     """items: (attendee_code, front, back) -> 0001_<code>_front.png ... (§7.3)."""
     buf = io.BytesIO()

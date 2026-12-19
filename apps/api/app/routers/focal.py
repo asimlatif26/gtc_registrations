@@ -16,6 +16,7 @@ from app.models import RegistrationStatus, StaffUser
 from app.schemas.institutes import InstituteProfileIn, SeatRequestIn
 from app.services import (
     admin_registrations,
+    card_downloads,
     cards,
     exports,
     handover,
@@ -193,6 +194,32 @@ def card_png(reg_id: uuid.UUID, side: str, db: Session = Depends(get_db), user=D
     return Response(
         r.front if side == "front" else r.back, media_type="image/png", headers={"Cache-Control": "private, no-store"}
     )
+
+
+def _file_response(data: bytes, mime: str, name: str) -> Response:
+    return Response(
+        data,
+        media_type=mime,
+        headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store"},
+    )
+
+
+@router.get("/registrations/{reg_id}/card/{side}.jpg")
+def card_jpeg(
+    reg_id: uuid.UUID, side: str, db: Session = Depends(get_db), user=Depends(require_focal), ip=Depends(client_ip)
+):
+    reg = svc.my_registration(db, svc.my_event_institute(db, user), reg_id)
+    out = card_downloads.card_file(db, user, reg, side, ip)
+    db.commit()
+    return _file_response(*out)
+
+
+@router.get("/registrations/{reg_id}/card.zip")
+def card_zip(reg_id: uuid.UUID, db: Session = Depends(get_db), user=Depends(require_focal), ip=Depends(client_ip)):
+    reg = svc.my_registration(db, svc.my_event_institute(db, user), reg_id)
+    out = card_downloads.card_file(db, user, reg, "zip", ip)
+    db.commit()
+    return _file_response(*out)
 
 
 @router.post("/print-jobs", status_code=202)
