@@ -28,3 +28,6 @@ next-env.d.ts
 .DS_Store
 .idea/
 .vscode/
+
+# User guide screenshots show the official partner logos (kept out of git); regenerate locally
+docs/guide/img/

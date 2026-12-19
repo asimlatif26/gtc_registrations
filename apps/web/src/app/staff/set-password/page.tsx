@@ -27,7 +27,23 @@ export default function SetPassword() {
       <h1 className="text-2xl font-semibold">Set your password</h1>
       <ErrorBox message={error} />
       {done ? (
-        <p>Your password is set. <Link className="text-green-800 underline" href="/institute/login">Sign in to your institute dashboard</Link>.</p>
+        <div className="flex flex-col gap-2">
+          <p>Your password is set. Sign in where your work is:</p>
+          <ul className="flex flex-col gap-1 text-green-800 underline">
+            <li>
+              <Link href="/institute/login">Focal persons: institute dashboard</Link>
+            </li>
+            <li>
+              <Link href="/admin/login">Organizers</Link>
+            </li>
+            <li>
+              <Link href="/desk">Help desk</Link>
+            </li>
+            <li>
+              <Link href="/gate">Gate (web backup; use the gate app if you have it)</Link>
+            </li>
+          </ul>
+        </div>
       ) : !token ? (
         <p className="text-sm">Open this page from the link in your welcome email.</p>
       ) : (
