@@ -1,19 +1,28 @@
 "use client";
-// Admin: find any registration; approve on a focal person's behalf, re-issue a card (wrong details / lost),
-// revoke. Re-issue requests from focal persons are listed first. IDs stay masked.
+// Admin: every registered participant (filter by institute / status, search), 100 per page; approve on a focal
+// person's behalf, re-issue a card (wrong details / lost), revoke. Re-issue requests are listed first. IDs stay masked.
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, download, tokens } from "@/lib/client";
-import { REG_STATUS_LABEL, type AdminRegistration } from "@/lib/types";
+import { REG_STATUS_LABEL, type AdminRegistration, type RegistrationStatus } from "@/lib/types";
 import { Button, ErrorBox, inputCls } from "@/components/ui";
 
 const auth = { admin: true };
+const PAGE = 100;
+const STATUSES: RegistrationStatus[] = ["submitted", "waitlisted", "changes_requested", "approved", "rejected", "revoked", "withdrawn"];
+
+type InstituteOption = { id: string; short_name: string; name: string };
 
 export default function AdminRegistrationsPage() {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
+  const [institute, setInstitute] = useState("");
+  const [status, setStatus] = useState<RegistrationStatus | "">("");
+  const [institutes, setInstitutes] = useState<InstituteOption[]>([]);
   const [rows, setRows] = useState<AdminRegistration[]>([]);
+  const [hasMore, setHasMore] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [requests, setRequests] = useState<AdminRegistration[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -29,8 +38,44 @@ export default function AdminRegistrationsPage() {
       else setError(e instanceof ApiError ? e.message : "Could not load.");
     };
     api<AdminRegistration[]>("/admin/reissue-requests", { auth }).then(setRequests).catch(fail);
-    if (query) api<AdminRegistration[]>(`/admin/registrations?q=${encodeURIComponent(query)}`, { auth }).then(setRows).catch(fail);
-  }, [router, query, version]);
+    setLoading(true);
+    api<AdminRegistration[]>(`/admin/registrations?${filterParams(0)}`, { auth })
+      .then((r) => {
+        setRows(r);
+        setHasMore(r.length === PAGE);
+      })
+      .catch(fail)
+      .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router, query, institute, status, version]);
+
+  useEffect(() => {
+    if (!tokens.admin()) return;
+    api<InstituteOption[]>("/admin/institutes", { auth })
+      .then((l) => setInstitutes([...l].sort((a, b) => a.short_name.localeCompare(b.short_name))))
+      .catch(() => undefined);
+  }, []);
+
+  function filterParams(offset: number) {
+    const p = new URLSearchParams({ limit: String(PAGE), offset: String(offset) });
+    if (query) p.set("q", query);
+    if (institute) p.set("institute", institute);
+    if (status) p.set("status", status);
+    return p.toString();
+  }
+
+  async function loadMore() {
+    setLoading(true);
+    try {
+      const more = await api<AdminRegistration[]>(`/admin/registrations?${filterParams(rows.length)}`, { auth });
+      setRows((r) => [...r, ...more]);
+      setHasMore(more.length === PAGE);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not load.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function act(r: AdminRegistration, action: "approve" | "reissue" | "revoke") {
     let body: unknown;
@@ -75,7 +120,7 @@ export default function AdminRegistrationsPage() {
                 {r.reissue_request_reason && <span className="block text-xs text-amber-800">Re-issue asked: “{r.reissue_request_reason}”</span>}
               </td>
               <td>{r.institute}</td>
-              <td className="font-mono text-xs">{r.attendee_code ?? "—"}</td>
+              <td className="font-mono text-xs whitespace-nowrap">{r.attendee_code ?? "—"}</td>
               <td>{REG_STATUS_LABEL[r.status]}</td>
               <td className="text-xs">
                 {r.card_version ? `v${r.card_version}` : "—"}
@@ -124,17 +169,68 @@ export default function AdminRegistrationsPage() {
           {table(requests)}
         </section>
       )}
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setQuery(q.trim());
-        }}
-      >
-        <input className={`${inputCls} flex-1`} placeholder="Name, email, attendee code or enrollment number" value={q} onChange={(e) => setQ(e.target.value)} />
-        <Button>Search</Button>
-      </form>
-      {query && (rows.length ? table(rows) : <p className="text-sm text-neutral-500">No matches.</p>)}
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Registered participants</h2>
+        <form
+          className="flex flex-wrap gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setQuery(q.trim());
+          }}
+        >
+          <input
+            className={`${inputCls} min-w-[16rem] flex-1`}
+            placeholder="Name, email, attendee code or enrollment number"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+          <select className={`${inputCls} w-auto`} aria-label="Institute" value={institute} onChange={(e) => setInstitute(e.target.value)}>
+            <option value="">All institutes</option>
+            {institutes.map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.short_name}
+              </option>
+            ))}
+          </select>
+          <select
+            className={`${inputCls} w-auto`}
+            aria-label="Status"
+            value={status}
+            onChange={(e) => setStatus(e.target.value as RegistrationStatus | "")}
+          >
+            <option value="">All statuses</option>
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {REG_STATUS_LABEL[s]}
+              </option>
+            ))}
+          </select>
+          <Button>Search</Button>
+          {(query || institute || status) && (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setQ("");
+                setQuery("");
+                setInstitute("");
+                setStatus("");
+              }}
+            >
+              Clear
+            </Button>
+          )}
+        </form>
+        <p className="text-sm text-neutral-500">
+          {loading && rows.length === 0 ? "Loading…" : `Showing ${rows.length}${hasMore ? "+" : ""} participant${rows.length === 1 ? "" : "s"}, sorted by name.`}
+        </p>
+        {rows.length > 0 ? table(rows) : !loading && <p className="text-sm text-neutral-500">No participants match.</p>}
+        {hasMore && (
+          <Button type="button" variant="secondary" className="self-start" disabled={loading} onClick={loadMore}>
+            {loading ? "Loading…" : "Load more"}
+          </Button>
+        )}
+      </section>
     </main>
   );
 }

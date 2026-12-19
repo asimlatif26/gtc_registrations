@@ -24,6 +24,8 @@ from app.services import focal as focal_svc
 from app.services import institute_apply as inst_svc
 from app.services import registration as reg_svc
 
+PAGE_SIZE = 100
+
 
 def now() -> datetime:
     return datetime.now(UTC)
@@ -54,8 +56,16 @@ def _row(db: Session, reg: Registration) -> dict:
 
 
 def search(
-    db: Session, admin: StaffUser, q: str = "", ei_id: uuid.UUID | None = None, status: RS | None = None, ip=None
+    db: Session,
+    admin: StaffUser,
+    q: str = "",
+    ei_id: uuid.UUID | None = None,
+    status: RS | None = None,
+    ip=None,
+    offset: int = 0,
+    limit: int = PAGE_SIZE,
 ) -> list[dict]:
+    """All non-draft registrations of the active event (no query = everyone), sorted by name, one page at a time."""
     ev = inst_svc.active_event(db)
     stmt = (
         select(Registration)
@@ -77,9 +87,17 @@ def search(
                 func.upper(Registration.enrollment_no) == q.upper(),
             )
         )
-    rows = [_row(db, r) for r in db.scalars(stmt.order_by(Person.full_name).limit(200))]
+    rows = [
+        _row(db, r) for r in db.scalars(stmt.order_by(Person.full_name, Registration.id).offset(offset).limit(limit))
+    ]
     audit.log(
-        db, "registration.search", "registration", None, actor_staff_id=admin.id, ip=ip, data={"results": len(rows)}
+        db,
+        "registration.search",
+        "registration",
+        None,
+        actor_staff_id=admin.id,
+        ip=ip,
+        data={"results": len(rows), "offset": offset},
     )
     return rows
 

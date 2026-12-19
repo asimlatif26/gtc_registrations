@@ -70,7 +70,7 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 | PATCH | `/admin/institutes/{id}/colour` | |
 | POST | `/admin/institutes/{id}/replace-focal` · `/suspend` | |
 | GET/POST | `/admin/seat-requests?status=` · `/{id}/decide` | `{granted, note}`: 0 = decline, partial allowed; raises quota under the seat lock |
-| GET | `/admin/registrations` | All, filters incl. institute and route |
+| GET | `/admin/registrations` | All non-draft registrations, sorted by name; `q`, `institute`, `status`, `offset`, `limit` (default 100, max 500) |
 | POST | `/admin/registrations/{id}/approve` · `/reject` · `/reissue` · `/revoke` | Admin override on any route |
 | GET | `/admin/registrations/{id}/card/{front,back}.jpg` · `/admin/registrations/{id}/card.zip` | Any institute's card as JPEG (approved only; counts as printed; audit-logged) |
 | POST | `/admin/walk-ins/{id}/approve` | Approve a desk walk-in (S5) |

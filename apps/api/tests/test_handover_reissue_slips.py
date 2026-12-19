@@ -192,6 +192,20 @@ def test_admin_search_masks_id_and_is_audited(client, db_session, outbox, admin_
     assert client.get("/admin/registrations", headers=h).status_code == 403
 
 
+def test_admin_lists_all_registrations_with_filters_and_paging(client, db_session, outbox, admin_h):
+    ei, h = make_institute(db_session)
+    approved(client, db_session, outbox, ei, h, 3)
+    everyone = client.get("/admin/registrations", headers=admin_h).json()
+    assert len(everyone) >= 3
+    mine = client.get(f"/admin/registrations?institute={ei.id}&status=approved", headers=admin_h).json()
+    assert len(mine) == 3 and all(r["status"] == "approved" for r in mine)
+    page1 = client.get(f"/admin/registrations?institute={ei.id}&limit=2", headers=admin_h).json()
+    page2 = client.get(f"/admin/registrations?institute={ei.id}&limit=2&offset=2", headers=admin_h).json()
+    assert len(page1) == 2 and len(page2) == 1
+    assert {r["id"] for r in page1 + page2} == {r["id"] for r in mine}
+    assert client.get("/admin/registrations?limit=0", headers=admin_h).status_code == 422
+
+
 # --- Paper slips ---------------------------------------------------------------------------------------------------
 def test_slips_generate_print_and_void(client, db_session, admin_h):
     assert client.post("/admin/slips/generate", json={"count": 5}, headers=admin_h).json() == {

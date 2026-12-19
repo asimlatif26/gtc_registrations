@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -36,11 +36,13 @@ def search(
     q: str = "",
     institute: uuid.UUID | None = None,
     status: RegistrationStatus | None = None,
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=regs.PAGE_SIZE, ge=1, le=500),
     db: Session = Depends(get_db),
     admin: StaffUser = Depends(require_admin),
     ip=Depends(client_ip),
 ):
-    rows = regs.search(db, admin, q, institute, status, ip)
+    rows = regs.search(db, admin, q, institute, status, ip, offset, limit)
     db.commit()  # audit row
     return rows
 
