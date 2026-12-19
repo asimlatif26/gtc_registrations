@@ -138,7 +138,7 @@ export default function ApplyPage() {
             });
           }}
         >
-          <Field label="Your official email" hint="We send a 6-digit code to this address. It becomes your login.">
+          <Field label="Your email" hint="Official or personal. We send a 6-digit code to this address and it becomes your login.">
             <input className={inputCls} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
           <Button disabled={busy}>Send code</Button>
@@ -341,9 +341,9 @@ function ApplicationForm({
           <input className={inputCls} value={form.institute.city} onChange={(e) => setI("city", e.target.value)} />
         </Field>
         <Field
-          label="Student email domains"
+          label="Student email domains (optional)"
           error={err("institute.email_domains")}
-          hint="Students must register with an email at one of these, e.g. uni.edu.pk, stu.uni.edu.pk"
+          hint="Students may use any email. Those at these domains, e.g. uni.edu.pk, stu.uni.edu.pk, are marked institutional for you."
         >
           <input className={inputCls} value={form.institute.email_domains} onChange={(e) => setI("email_domains", e.target.value)} />
         </Field>

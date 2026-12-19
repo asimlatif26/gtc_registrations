@@ -336,7 +336,7 @@ function ApprovedControls({ app, logo, act }: { app: Application; logo: string |
             )
           }
         />
-        Students must use an institutional email ({app.institute.email_domains.join(", ")})
+        Strict: only accept student emails at {app.institute.email_domains.join(", ") || "the listed domains"} (off = any email)
       </label>
     </section>
   );

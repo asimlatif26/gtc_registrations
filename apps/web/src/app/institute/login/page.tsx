@@ -13,7 +13,7 @@ export default function FocalLogin() {
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-4 px-6 py-16">
       <h1 className="text-2xl font-semibold">Focal person sign in</h1>
-      <p className="text-sm text-neutral-600">Use the official email you applied with and the password you set from the welcome email.</p>
+      <p className="text-sm text-neutral-600">Use the email you applied with and the password you set from the welcome email.</p>
       <ErrorBox message={error} />
       <form
         className="flex flex-col gap-4"
