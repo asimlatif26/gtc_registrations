@@ -48,6 +48,7 @@ Not done yet in this slice (tracked in PLAN.md): staff TOTP (password only for n
 - 🟢 Only printed cards can be marked handed over; a re-issue clears the hand-over (the new card must be handed over).
 - 🟢 The focal person's own card is created when the institute is approved (no seat) and is printed with the students' cards. Only organizers can change it.
 - 🟢 A focal person can undo a mistaken hand-over tick (audit-logged).
+- 🟠 Light institute colours (e.g. yellow): the band text switches to near-black, but small text drawn *in* the institute colour on white ("IF FOUND, PLEASE RETURN TO", the STUDENT badge, back bullets, photo frame) becomes hard to read. Darken the colour for those elements automatically, or leave as is? (seen in the print test, 19 Dec)
 - 🟠 Test print still needed on 2–3 real office printers to confirm duplex alignment (PLAN phase 3). Test files: `uv run python -m app.scripts.print_test_docx --out ~/GTC_print_test/GTC_print_test.docx` (Word + matching PDFs, 9 sample cards + alignment pages).
 
 ## Event-day verification (built 19 Dec, guesses to confirm)
