@@ -13,6 +13,7 @@ import { ApplicationForm } from "@/components/institute-application";
 export default function AdminNewInstitute() {
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [token, setToken] = useState<string | null>(null);
   const [app, setApp] = useState<Application | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export default function AdminNewInstitute() {
       <header>
         <h1 className="text-2xl font-semibold">Add institute and focal person</h1>
         <p className="text-sm text-neutral-600">
-          For institutes that can&apos;t apply online. Fill in the same details the focal person would, then approve the
+          Use this only when a focal person can&apos;t register themselves online. Fill in the same details the focal person would, then approve the
           institute on its review page. Approval creates the focal person&apos;s sign-in (emailed to them) and issues
           their card.
         </p>
@@ -65,6 +66,9 @@ export default function AdminNewInstitute() {
             });
           }}
         >
+          <Field label="Focal person's full name" hint="e.g. Dr. Qasim Hayat">
+            <input className={inputCls} required minLength={3} value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
           <Field label="Focal person's email" hint="Their sign-in. Any email works, official or personal.">
             <input className={inputCls} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
@@ -89,7 +93,7 @@ export default function AdminNewInstitute() {
       )}
 
       {token && (!app || ["draft", "changes_requested"].includes(app.status)) && (
-        <ApplicationForm app={app} auth={{ applicationToken: token }} onSaved={setApp} run={run} busy={busy} />
+        <ApplicationForm app={app} auth={{ applicationToken: token }} focalName={name} onSaved={setApp} run={run} busy={busy} />
       )}
     </main>
   );

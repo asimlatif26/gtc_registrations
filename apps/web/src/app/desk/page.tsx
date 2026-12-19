@@ -260,7 +260,7 @@ function Person({ r, onChange }: { r: DeskRow; onChange: (r: DeskRow) => void })
             <label className="flex flex-col gap-1">
               <span className="font-medium">Reason</span>
               <select className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)}>
-                <option value="lost_card">Lost card (ask an admin to revoke the card first)</option>
+                <option value="lost_card">Lost card (ask an admin to re-issue the card first, so the lost one stops working)</option>
                 <option value="correction">Wrong details on card</option>
                 <option value="walk_in">Walk-in</option>
               </select>

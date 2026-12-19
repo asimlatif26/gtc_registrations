@@ -11,6 +11,8 @@ Six rounds so far. Later rounds override earlier ones. Current state of each top
 | R2 | Staff login: **keep password + 5-try lockout for now** | TOTP not added; may be revisited before the event |
 | R3 | Public /verify: **keep the rate limit only for now** (20 checks per IP per hour) | No CAPTCHA provider |
 | R4 | **Focal persons get a card either way:** they register themselves (`/institute/apply`) or an admin enters the institute and focal person manually | `/admin/institutes/new`; card issued when the institute is approved (G3) |
+| R6 | **Every focal person registers themselves first** (full name + email, email code), then names the institute they represent | `/institute/apply` step 1 "Create your focal person account"; admin entry also asks name + email |
+| R7 | Local demos may set `GATE_TODAY_OVERRIDE` so the gate treats a conference day as today | Ignored when `APP_ENV=production` |
 | R5 | **Student email domains are optional** at application; any email is accepted | The strict per-institute rule can only be switched on once domains are listed |
 
 ---

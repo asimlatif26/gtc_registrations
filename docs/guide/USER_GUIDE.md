@@ -64,18 +64,21 @@ focal person's card issued.
 
 #### Way 1: the focal person applies online (normal route)
 
-Send the focal person to `<site>/institute/apply` (the **Register your institute** button on the home page). They:
+Send the focal person to `<site>/institute/apply` (the **Register your institute** button on the home page). Every
+focal person registers themselves first and then names the institute they represent:
 
-1. Enter **Your email** (official or personal), click **Send code**, and type the 6-digit code from their email.
-2. Fill in the form:
-   - **1. Institute**: full name (pick it from the list if it appears), **Short name on card** (up to 12 characters,
-     e.g. QAU), **Short code** (2–6 letters/digits, used in card numbers), type, city, and optionally **Student
-     email domains** (e.g. `qau.edu.pk`).
-   - **2. Lost and found**: the address and office phone printed on the back of every card.
-   - **3. Focal person**: title, name, designation, department, CNIC or passport number, mobile.
+1. **Create your focal person account**: enter **Your full name** (e.g. *Dr. Qasim Hayat*) and **Your email**
+   (official or personal), click **Send code**, and type the 6-digit code from the email.
+2. Fill in the form (their name is already filled in from step 1):
+   - **1. About you (focal person)**: title, name, designation, department, CNIC or passport number, mobile.
+   - **2. Your institute**: **Institute name** (pick it from the list if it appears), **Short name on card** (up to
+     12 characters, e.g. NUST), **Short code** (2–6 letters/digits, used in card numbers), type, city, and
+     optionally **Student email domains** (e.g. `nust.edu.pk`).
+   - **3. Lost and found**: the address and office phone printed on the back of every card.
    - **4. Seats (optional)**: if they need more than 50 seats, how many and why.
-3. Click **Save**, then upload the **Logo** (PNG with a transparent background, at least 600 px, or SVG), pick one of
-   the suggested card colours, and upload **Your photo** (passport style; it goes on their own card).
+3. Click **Save and continue**, then upload the **Logo** (PNG with a transparent background, at least 600 px, or
+   SVG), pick one of the suggested card colours, and upload **Your photo** (passport style; it goes on their own
+   card).
 4. Click **Submit for approval**.
 
 The application then appears under **Institutes → Waiting for review**. Continue with [A3](#a3-reviewing-and-approving-an-institute).
@@ -85,9 +88,9 @@ The application then appears under **Institutes → Waiting for review**. Contin
 #### Way 2: you enter it yourself (for institutes that can't apply online)
 
 1. Go to **Institutes** and click **Add institute and focal person**.
-2. Enter the **Focal person's email**. This becomes their sign-in. Any email works. Click **Continue**.
+2. Enter the **Focal person's full name** and **email** (their sign-in; any email works). Click **Continue**.
    No email code is needed; this step is recorded in the audit log under your name.
-3. Fill in the same form as in Way 1 (institute, lost and found, focal person, seats), click **Save**, then upload
+3. Fill in the same form as in Way 1 (about the focal person, institute, lost and found, seats), click **Save**, then upload
    the institute logo, pick a colour and upload the focal person's photo.
 4. Click **Submit for approval**, then **Review and approve**. This opens the review page (A3).
 
@@ -340,7 +343,7 @@ their focal person's phone number. Always compare the ID number with the person'
 For lost cards, cards with wrong details, and approved walk-ins:
 
 1. Find the person, click **Issue paper slip**.
-2. Choose the **Reason**. For a **lost card**, ask an organizer to revoke the old card first.
+2. Choose the **Reason**. For a **lost card**, first ask an organizer to **Re-issue** the card (A5), so the lost card scans red. Don't use **Revoke**: that cancels the whole registration.
 3. Choose the day it is **Valid on** (today by default).
 4. Scan the blank slip's QR, or type its serial (e.g. `S-0142`), and click **Bind slip**.
 5. Write the name, institute and last 4 digits of the CNIC on the slip, tick the day, and sign it.

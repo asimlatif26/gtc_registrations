@@ -88,14 +88,21 @@ export function ApplicationForm({
   onSaved,
   run,
   busy,
+  focalName,
 }: {
   app: Application | null;
   auth: Auth;
+  /** Name given when the focal person created their account (step 1); pre-fills their details. */
+  focalName?: string;
   onSaved: (a: Application) => void;
   run: (fn: () => Promise<void>) => Promise<void>;
   busy: boolean;
 }) {
-  const [form, setForm] = useState<Form>(app ? fromApplication(app) : emptyForm);
+  const [form, setForm] = useState<Form>(() => {
+    if (app) return fromApplication(app);
+    const [, title = "", name = ""] = (focalName ?? "").trim().match(/^((?:dr|prof|mr|ms|mrs|engr)\.?)?\s*(.*)$/i) ?? [];
+    return { ...emptyForm, focal: { ...emptyForm.focal, title: title && title[0].toUpperCase() + title.slice(1).replace(/\.?$/, "."), full_name: name } };
+  });
   const [fields, setFields] = useState<Record<string, string>>({});
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
@@ -135,9 +142,9 @@ export function ApplicationForm({
           ? await api<Application>(`/institute-applications/${app!.id}`, {
               method: "PUT",
               body,
-              auth: auth,
+              auth,
             })
-          : await api<Application>("/institute-applications", { body, auth: auth });
+          : await api<Application>("/institute-applications", { body, auth });
         onSaved(a);
       } catch (e) {
         if (e instanceof ApiError) setFields(e.fields);
@@ -155,9 +162,48 @@ export function ApplicationForm({
       )}
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-semibold">1. Institute</h2>
+        <h2 className="text-lg font-semibold">1. About you (focal person)</h2>
+        <p className="text-sm text-neutral-600">You represent your institute for the conference and get your own card.</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+          <Field label="Title" error={err("focal.title")}>
+            <input className={inputCls} placeholder="Dr." value={form.focal.title} onChange={(e) => setF("title", e.target.value)} />
+          </Field>
+          <div className="sm:col-span-3">
+            <Field label="Full name" error={err("focal.full_name")}>
+              <input className={inputCls} value={form.focal.full_name} onChange={(e) => setF("full_name", e.target.value)} />
+            </Field>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Designation" error={err("focal.designation")}>
+            <input className={inputCls} value={form.focal.designation} onChange={(e) => setF("designation", e.target.value)} />
+          </Field>
+          <Field label="Department" error={err("focal.department")}>
+            <input className={inputCls} value={form.focal.department} onChange={(e) => setF("department", e.target.value)} />
+          </Field>
+          <Field label="ID type" error={err("focal.id_type")}>
+            <select className={inputCls} value={form.focal.id_type} onChange={(e) => setF("id_type", e.target.value)}>
+              <option value="cnic">CNIC</option>
+              <option value="passport">Passport</option>
+            </select>
+          </Field>
+          <Field
+            label={form.focal.id_type === "cnic" ? "CNIC number" : "Passport number"}
+            error={err("focal.id_number")}
+            hint={saved ? "Saved and encrypted. Leave blank to keep it." : "Kept encrypted."}
+          >
+            <input className={inputCls} autoComplete="off" value={form.focal.id_number} onChange={(e) => setF("id_number", e.target.value)} />
+          </Field>
+          <Field label="Mobile" error={err("focal.mobile")} hint={saved ? `Saved number ends in ${app!.focal.mobile_last4}. Leave blank to keep it.` : undefined}>
+            <input className={inputCls} type="tel" value={form.focal.mobile} onChange={(e) => setF("mobile", e.target.value)} />
+          </Field>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-lg font-semibold">2. Your institute</h2>
         <div className="relative">
-          <Field label="Full name" error={err("institute.name")} hint="Pick from the list, or type the full name.">
+          <Field label="Institute name" error={err("institute.name")} hint="Type the full name of the institute you represent; pick it from the list if it appears.">
             <input
               className={inputCls}
               value={form.institute.name}
@@ -223,7 +269,7 @@ export function ApplicationForm({
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-semibold">2. Lost and found (printed on the back of cards)</h2>
+        <h2 className="text-lg font-semibold">3. Lost and found (printed on the back of cards)</h2>
         <Field label="Address" error={err("institute.lost_found_address")} hint="Up to 3 short lines">
           <textarea
             className={inputCls}
@@ -235,44 +281,6 @@ export function ApplicationForm({
         <Field label="Office phone" error={err("institute.lost_found_phone")}>
           <input className={inputCls} value={form.institute.lost_found_phone} onChange={(e) => setI("lost_found_phone", e.target.value)} />
         </Field>
-      </section>
-
-      <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-semibold">3. Focal person</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-          <Field label="Title" error={err("focal.title")}>
-            <input className={inputCls} placeholder="Dr." value={form.focal.title} onChange={(e) => setF("title", e.target.value)} />
-          </Field>
-          <div className="sm:col-span-3">
-            <Field label="Full name" error={err("focal.full_name")}>
-              <input className={inputCls} value={form.focal.full_name} onChange={(e) => setF("full_name", e.target.value)} />
-            </Field>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Designation" error={err("focal.designation")}>
-            <input className={inputCls} value={form.focal.designation} onChange={(e) => setF("designation", e.target.value)} />
-          </Field>
-          <Field label="Department" error={err("focal.department")}>
-            <input className={inputCls} value={form.focal.department} onChange={(e) => setF("department", e.target.value)} />
-          </Field>
-          <Field label="ID type" error={err("focal.id_type")}>
-            <select className={inputCls} value={form.focal.id_type} onChange={(e) => setF("id_type", e.target.value)}>
-              <option value="cnic">CNIC</option>
-              <option value="passport">Passport</option>
-            </select>
-          </Field>
-          <Field
-            label={form.focal.id_type === "cnic" ? "CNIC number" : "Passport number"}
-            error={err("focal.id_number")}
-            hint={saved ? "Saved and encrypted. Leave blank to keep it." : "Kept encrypted."}
-          >
-            <input className={inputCls} autoComplete="off" value={form.focal.id_number} onChange={(e) => setF("id_number", e.target.value)} />
-          </Field>
-          <Field label="Mobile" error={err("focal.mobile")} hint={saved ? `Saved number ends in ${app!.focal.mobile_last4}. Leave blank to keep it.` : undefined}>
-            <input className={inputCls} type="tel" value={form.focal.mobile} onChange={(e) => setF("mobile", e.target.value)} />
-          </Field>
-        </div>
       </section>
 
       <section className="flex flex-col gap-4">

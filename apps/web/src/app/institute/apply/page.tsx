@@ -1,17 +1,23 @@
 "use client";
-// "Register your institute" (docs/INSTITUTES_AND_FOCAL_PERSONS.md §2): email OTP, details, logo with colour
-// swatches, focal person photo, submit. One application per verified email.
+// "Register your institute" (docs/INSTITUTES_AND_FOCAL_PERSONS.md §2): the focal person first creates their account
+// (full name + email, confirmed with a 6-digit code), then gives their own details and the institute they represent,
+// logo with colour swatches, photo, submit. One application per verified email.
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, tokens } from "@/lib/client";
 import { STATUS_LABEL, type Application } from "@/lib/types";
 import { Button, DATA_NOTICE, ErrorBox, Field, inputCls } from "@/components/ui";
 import { ApplicationForm } from "@/components/institute-application";
 
+const NAME_KEY = "gtc.applicantName";
+/** The name typed in step 1, kept for the session so it survives the code step and a page reload. */
+const savedName = () => (typeof window === "undefined" ? "" : (sessionStorage.getItem(NAME_KEY) ?? ""));
+
 const fetchMine = () => api<Application[]>("/institute-applications/mine", { auth: { application: true } });
 
 export default function ApplyPage() {
   const [step, setStep] = useState<"email" | "otp" | "app">("email");
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [app, setApp] = useState<Application | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -60,14 +66,23 @@ export default function ApplyPage() {
             e.preventDefault();
             run(async () => {
               await api("/institute-applications/otp/request", { body: { email } });
+              sessionStorage.setItem(NAME_KEY, name.trim());
               setStep("otp");
             });
           }}
         >
-          <Field label="Your email" hint="Official or personal. We send a 6-digit code to this address and it becomes your login.">
-            <input className={inputCls} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <h2 className="text-lg font-semibold">Create your focal person account</h2>
+          <p className="text-sm text-neutral-600">
+            Each institute is represented by one focal person. Register yourself first, then tell us which institute you
+            represent.
+          </p>
+          <Field label="Your full name" hint="As on your CNIC or passport, e.g. Dr. Qasim Hayat">
+            <input className={inputCls} required minLength={3} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          <Button disabled={busy}>Send code</Button>
+          <Field label="Your email" hint="Official or personal. We send a 6-digit code to this address and it becomes your login.">
+            <input className={inputCls} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </Field>
+          <Button disabled={busy || name.trim().length < 3}>Send code</Button>
         </form>
       )}
 
@@ -109,7 +124,7 @@ export default function ApplyPage() {
         (app && !["draft", "changes_requested"].includes(app.status) ? (
           <StatusView app={app} />
         ) : (
-          <ApplicationForm app={app} auth={{ application: true }} onSaved={setApp} run={run} busy={busy} />
+          <ApplicationForm app={app} auth={{ application: true }} focalName={savedName()} onSaved={setApp} run={run} busy={busy} />
         ))}
 
       <p className="text-xs text-neutral-500">{DATA_NOTICE}</p>

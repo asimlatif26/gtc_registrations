@@ -9,7 +9,7 @@ Walk-ins, lost cards and corrected cards get a **paper entry slip** — the one 
 | Student registered but has no card | Look up → status, printed/handed-over, focal person's phone → call focal person |
 | Card not marked handed over | Desk marks it after checking CNIC + photo (desk hand-over) |
 | Card damaged but QR scans | Admit normally |
-| **Card lost** | Admin revokes the lost card's version → desk issues a **slip** |
+| **Card lost** | Admin **re-issues** the card (the lost version scans red) → desk issues a **slip** |
 | **Wrong details on card** | Admin re-issues (focal can reprint later) → desk issues a **slip** for the event days |
 | **Walk-in** (not registered) | Desk enters details + photo → **admin approves** (S5; seat rules apply) → desk issues a **slip** |
 | Gate red/amber | Supervisor checks, overrides with reason |

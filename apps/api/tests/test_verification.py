@@ -228,3 +228,17 @@ def test_event_seed_dates():
     assert verification.event_day_index(ev, date(2027, 1, 19)) == 0
     assert verification.event_day_index(ev, date(2027, 1, 21)) == 2
     assert verification.event_day_index(ev, date(2027, 1, 22)) is None
+
+
+def test_gate_today_override_is_local_only(monkeypatch):
+    from datetime import date
+
+    from app.config import get_settings
+    from app.services import verification
+
+    s = get_settings()
+    monkeypatch.setattr(s, "gate_today_override", date(2027, 1, 19))
+    monkeypatch.setattr(s, "app_env", "local")
+    assert verification.today_pkt() == date(2027, 1, 19)
+    monkeypatch.setattr(s, "app_env", "production")
+    assert verification.today_pkt() != date(2027, 1, 19)

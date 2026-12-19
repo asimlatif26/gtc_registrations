@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.models import (
     Card,
     Category,
@@ -81,6 +82,9 @@ def event_day_index(ev: Event, today: date) -> int | None:
 
 
 def today_pkt(now: datetime | None = None) -> date:
+    s = get_settings()
+    if s.gate_today_override and not s.is_production:
+        return s.gate_today_override  # local demos before the event (config.py)
     return (now or datetime.now(UTC)).astimezone(PKT).date()
 
 

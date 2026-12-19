@@ -1,9 +1,11 @@
 """Application settings, read from environment variables (and apps/api/.env locally)."""
 
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -53,11 +55,19 @@ class Settings(BaseSettings):
     enforce_application_window: bool = True
     # Set false locally to try student registration before event.registration_opens_at (27 Dec PKT).
     enforce_registration_window: bool = True
+    # Local demos only: the gate treats this date (e.g. 2027-01-19) as "today" so cards can be checked before the
+    # event. Ignored in production.
+    gate_today_override: date | None = None
 
     # Card rendering (services/card_render.py)
     chrome_path: Path | None = None  # autodetected when unset
     organizer_short_code: str = "QAU"  # K2: organizer's logo shown once when the institute is the organizer
     verify_url_display: str = "gtcconference.pk/verify"  # placeholder until the domain is chosen
+
+    @field_validator("gate_today_override", mode="before")
+    @classmethod
+    def _blank_is_none(cls, v):
+        return v or None
 
     @property
     def is_production(self) -> bool:

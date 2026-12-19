@@ -75,3 +75,14 @@ def client(db_session, tmp_path, monkeypatch):
     app.dependency_overrides.clear()
     get_settings.cache_clear()
     get_keyring.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def _no_gate_date_override(monkeypatch):
+    """A developer's .env may set GATE_TODAY_OVERRIDE for demos; tests always use the real date."""
+    monkeypatch.setenv("GATE_TODAY_OVERRIDE", "")
+    from app.config import get_settings
+
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
