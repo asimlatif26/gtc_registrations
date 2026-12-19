@@ -63,6 +63,7 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/admin/institute-applications` | Queue |
+| POST | `/admin/institute-applications/on-behalf` | `{email}` → application token for that focal person (no email code); then the normal `/institute-applications` endpoints. Audit-logged |
 | POST | `/admin/institute-applications/{id}/approve` | `{seat_quota, colour_hex}` |
 | POST | `/admin/institute-applications/{id}/reject` · `/request-changes` | |
 | GET | `/admin/institutes` | All with quota/used/pending/waitlist/printed |

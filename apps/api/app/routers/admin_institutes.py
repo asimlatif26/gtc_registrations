@@ -8,17 +8,18 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.deps import client_ip, require_admin
 from app.errors import AppError
-from app.models import AuditLog, EventInstituteStatus, Person, StaffUser
+from app.models import AuditLog, EventInstituteStatus, Person, StaffRole, StaffUser
 from app.schemas.institutes import (
     ApplicationOut,
     ApproveIn,
     ColourCheckIn,
     EmailRuleIn,
+    OtpRequest,
     ReasonIn,
     SeatDecisionIn,
     SeatsIn,
 )
-from app.services import audit, institute_colour, seat_requests, storage
+from app.services import audit, auth, institute_colour, seat_requests, storage
 from app.services import institute_apply as svc
 
 router = APIRouter(prefix="/admin", tags=["admin: institutes"])
@@ -29,6 +30,22 @@ def queue(
     status: EventInstituteStatus | None = None, db: Session = Depends(get_db), admin: StaffUser = Depends(require_admin)
 ):
     return [svc.to_out(db, ei) for ei in svc.admin_list(db, status)]
+
+
+@router.post("/institute-applications/on-behalf")
+def on_behalf(
+    body: OtpRequest, db: Session = Depends(get_db), admin: StaffUser = Depends(require_admin), ip=Depends(client_ip)
+):
+    """Organizers enter an institute and its focal person themselves (no email code): returns an application token
+    for the focal person's email, used with the normal application endpoints. The admin still approves it as usual,
+    which creates the focal person's account and issues their card (G3)."""
+    email = body.email.lower()
+    staff = db.scalars(select(StaffUser).where(StaffUser.email == email)).first()
+    if staff and staff.role != StaffRole.focal_person:
+        raise AppError("VALIDATION", "This email already belongs to a staff account.", 409, {"email": "duplicate"})
+    audit.log(db, "institute.admin_entry", "event_institute", None, actor_staff_id=admin.id, ip=ip)
+    db.commit()
+    return {"application_token": auth.make_app_token(email)}
 
 
 @router.get("/institute-applications/{ei_id}")

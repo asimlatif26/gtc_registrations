@@ -13,7 +13,7 @@ export class ApiError extends Error {
   }
 }
 
-export type Auth = { admin?: boolean; application?: boolean; registrant?: boolean; focal?: boolean; gate?: boolean; desk?: boolean };
+export type Auth = { admin?: boolean; application?: boolean; applicationToken?: string; registrant?: boolean; focal?: boolean; gate?: boolean; desk?: boolean };
 
 const APP_TOKEN = "gtc.applicationToken";
 const ADMIN_TOKEN = "gtc.adminToken";
@@ -50,6 +50,7 @@ function headers(auth: Auth, json: boolean): HeadersInit {
   if (json) h["Content-Type"] = "application/json";
   if (auth.admin && tokens.admin()) h["Authorization"] = `Bearer ${tokens.admin()}`;
   if (auth.application && tokens.application()) h["X-Application-Token"] = tokens.application()!;
+  if (auth.applicationToken) h["X-Application-Token"] = auth.applicationToken; // organizers entering on someone's behalf
   if (auth.registrant && tokens.registrant()) h["X-Registrant-Token"] = tokens.registrant()!;
   if (auth.focal && tokens.focal()) h["Authorization"] = `Bearer ${tokens.focal()}`;
   if (auth.gate && tokens.gate()) h["Authorization"] = `Bearer ${tokens.gate()}`;

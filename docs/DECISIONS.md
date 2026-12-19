@@ -10,6 +10,8 @@ Six rounds so far. Later rounds override earlier ones. Current state of each top
 | R1 | Gate APK is **built locally with the Android SDK, in a separate Docker build environment** (no Expo account, nothing installed on the host) | `apps/scanner/build/build-apk.sh`; release key kept outside git (VERIFIER_APP.md §9) |
 | R2 | Staff login: **keep password + 5-try lockout for now** | TOTP not added; may be revisited before the event |
 | R3 | Public /verify: **keep the rate limit only for now** (20 checks per IP per hour) | No CAPTCHA provider |
+| R4 | **Focal persons get a card either way:** they register themselves (`/institute/apply`) or an admin enters the institute and focal person manually | `/admin/institutes/new`; card issued when the institute is approved (G3) |
+| R5 | **Student email domains are optional** at application; any email is accepted | The strict per-institute rule can only be switched on once domains are listed |
 
 ---
 

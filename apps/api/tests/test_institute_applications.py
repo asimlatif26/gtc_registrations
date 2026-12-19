@@ -364,3 +364,58 @@ def test_create_requires_id_number(client, event, _outbox):
     p["focal"]["id_number"] = None
     r = client.post("/institute-applications", json=p, headers=h)
     assert r.status_code == 422 and "focal.id_number" in r.json()["error"]["fields"]
+
+
+def test_admin_enters_institute_on_behalf_and_focal_card_is_issued(client, db_session, event, admin_headers, _outbox):
+    from app.models import Card, Registration
+
+    # No email code: the admin gets an application token for the focal person's email.
+    assert client.post("/admin/institute-applications/on-behalf", json={"email": "x@y.pk"}).status_code == 401
+    r = client.post(
+        "/admin/institute-applications/on-behalf", json={"email": "Focal@FUS.edu.pk"}, headers=admin_headers
+    )
+    assert r.status_code == 200, r.text
+    h = {"X-Application-Token": r.json()["application_token"]}
+    assert db_session.scalars(select(AuditLog).where(AuditLog.action == "institute.admin_entry")).first()
+
+    app_id = client.post("/institute-applications", json=payload(), headers=h).json()["id"]
+    client.post(
+        f"/institute-applications/{app_id}/logo",
+        headers=h,
+        files={"file": ("logo.png", make_png(size=700, shapes=(((20, 110, 50), 0.7),)), "image/png")},
+    )
+    client.post(f"/institute-applications/{app_id}/photo", headers=h, files={"file": ("me.jpg", jpeg(), "image/jpeg")})
+    assert client.post(f"/institute-applications/{app_id}/submit", headers=h).json()["status"] == "applied"
+    colour = client.get("/institute-applications/mine", headers=h).json()[0]["colour_suggestions"]["swatches"][0]["hex"]
+    r = client.post(
+        f"/admin/institute-applications/{app_id}/approve", headers=admin_headers, json={"colour_hex": colour}
+    )
+    assert r.status_code == 200, r.text
+
+    fp = db_session.scalars(select(FocalPerson)).one()
+    reg = db_session.scalars(select(Registration).where(Registration.person_id == fp.person_id)).one()
+    assert reg.status.value == "approved" and reg.attendee_code.startswith("GTC27-FUS-")
+    assert db_session.scalars(select(Card).where(Card.registration_id == reg.id)).first()
+    assert "set-password" in _outbox[-1].get_content()
+
+
+def test_on_behalf_refuses_existing_staff_email(client, db_session, event, admin_headers):
+    db_session.add(
+        StaffUser(
+            username="desk.person", name="Desk", email="desk.person@example.com", role=StaffRole.desk, active=True
+        )
+    )
+    db_session.flush()
+    r = client.post(
+        "/admin/institute-applications/on-behalf", json={"email": "desk.person@example.com"}, headers=admin_headers
+    )
+    assert r.status_code == 409
+
+
+def test_domains_are_optional_but_needed_for_the_strict_rule(client, db_session, event, admin_headers, _outbox):
+    app_id, h = full_application(client, _outbox, domains=())
+    assert client.post(f"/institute-applications/{app_id}/submit", headers=h).json()["status"] == "applied"
+    r = client.patch(
+        f"/admin/institutes/{app_id}/email-rule", json={"require_institutional_email": True}, headers=admin_headers
+    )
+    assert r.status_code == 422

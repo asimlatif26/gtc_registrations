@@ -48,6 +48,9 @@ export default function AdminInstitutes() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Institutes</h1>
         <nav className="flex flex-wrap gap-2 text-sm">
+          <Link className="rounded bg-green-800 px-3 py-2 text-white hover:bg-green-900" href="/admin/institutes/new">
+            Add institute and focal person
+          </Link>
           <Link className="rounded border px-3 py-2 hover:bg-neutral-50" href="/admin/seats">
             Seats and seat requests
           </Link>

@@ -29,6 +29,11 @@ Email OTP → submit → **Pending admin approval**. Admin decides by judgement 
 On approval: seat quota (**default 50**, S1), colour confirmed, focal login created, registration link
 `https://<domain>/join/QAU-7K3P` issued, focal person's card issued (no seat), welcome email.
 
+**Entered by the organizers (R4):** for institutes that can't apply online, an admin uses **Institutes → Add institute
+and focal person** (`/admin/institutes/new`): the focal person's email (no email code), then the same form, logo and
+photo, then submit. It is approved on the usual review page, with the same result as above, including the focal
+person's card. Audit-logged as `institute.admin_entry`.
+
 One active focal person per institute (F6); admin can replace. Institutes and focal persons carry over to future events (re-confirmed per event).
 
 ## 3. Seats

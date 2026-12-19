@@ -393,8 +393,6 @@ def submit(db: Session, ei_id: uuid.UUID, email: str, ip=None) -> EventInstitute
         missing["logo"] = "required"
     if not db.get(Person, ei.focal_person.person_id).current_photo_id:
         missing["photo"] = "required"
-    if not ei.institute.email_domains:
-        missing["institute.email_domains"] = "required"
     if missing:
         raise AppError("VALIDATION", "Please complete the application first.", 422, missing)
     ei.status, ei.submitted_at = S.applied, now()
@@ -593,6 +591,9 @@ def set_colour(
 
 def set_email_rule(db: Session, ei_id: uuid.UUID, required: bool, admin: StaffUser, ip=None) -> EventInstitute:
     ei = admin_get(db, ei_id)
+    if required and not ei.institute.email_domains:
+        # Strict with no domains would refuse every student (DECISIONS Q1: domains are optional).
+        raise AppError("VALIDATION", "List the institute's email domains before switching the strict rule on.", 422)
     ei.institute.require_institutional_email = required
     audit.log(
         db,
