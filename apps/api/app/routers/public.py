@@ -1,5 +1,8 @@
 """Public, unauthenticated endpoints."""
 
+import io
+from functools import lru_cache
+
 from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, model_validator
@@ -62,3 +65,31 @@ def institute_logo(short_code: str, db: Session = Depends(get_db)):
     return Response(
         storage.get(inst.logo_key), media_type="image/png", headers={"Cache-Control": "public, max-age=3600"}
     )
+
+
+WEB_LOGO_PX = 320  # long side; the website shows logos at most ~100 CSS px, so this covers 3x screens
+
+
+@lru_cache(maxsize=8)
+def _event_logo(name: str) -> bytes:
+    from PIL import Image
+
+    im = Image.open(io.BytesIO(storage.get(f"event-logos/{name}.png"))).convert("RGBA")
+    im.thumbnail((WEB_LOGO_PX, WEB_LOGO_PX), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "WEBP", quality=90, method=6)
+    return buf.getvalue()
+
+
+@router.get("/event-logos/{name}.webp")
+def event_logo(name: str):
+    """Partner logos (CDA, HEC, QAU) for the public website, from storage (official files are not in git)."""
+    from app.services.card_render import EVENT_LOGOS
+
+    if name not in EVENT_LOGOS:
+        raise AppError("NOT_FOUND", "No such logo.", 404)
+    try:
+        data = _event_logo(name)
+    except Exception:  # noqa: BLE001 - not loaded yet (scripts/load_event_logos.py)
+        raise AppError("NOT_FOUND", "Logo not loaded.", 404) from None
+    return Response(data, media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"})

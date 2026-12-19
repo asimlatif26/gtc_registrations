@@ -11,6 +11,8 @@ Base `https://api.<domain>/v1`. JSON. Auth: registrant session (email OTP) or st
 | POST | `/auth/otp/request` · `/auth/otp/verify` | Email OTP |
 | GET | `/public/keys` | QR public keys |
 | POST | `/public/verify` | `{token}` or `{code}` → validity only |
+| GET | `/public/event-logos/{cda,hec,qau}.webp` | Partner logos for the website, 320 px, cached 1 day (official files live in storage, not git) |
+| POST | `/auth/staff/login` | `{username, password}` → `{access_token, role}` (sign-in pages route by role) |
 
 ## Institute application
 | Method | Path | Purpose |

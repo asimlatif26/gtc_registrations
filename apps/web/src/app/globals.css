@@ -1,19 +1,58 @@
 @import "tailwindcss";
 
+/* Palette from the event poster (docs/assets/event-poster.jpg). */
 :root {
-  --background: #ffffff;
-  --foreground: #14281d;
-  --brand: #2f6b3a;
+  --paper: #f6f6ee;
+  --sage: #dde8d8;
+  --forest: #1f5d3a;
+  --canopy: #14432a;
+  --gold: #b08a3e;
+  --gold-light: #e3c77f; /* for text on the green bands (~5:1) */
+  --ink: #16261b;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --brand: var(--forest);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
+  --color-paper: var(--paper);
+  --color-sage: var(--sage);
+  --color-forest: var(--forest);
+  --color-canopy: var(--canopy);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-ink: var(--ink);
+  --font-sans: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-display-face), var(--font-body), sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Keyboard focus stays visible everywhere (the green-on-paper default outline is too faint). */
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .horizon-rise {
+    animation: horizon-rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+@keyframes horizon-rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
