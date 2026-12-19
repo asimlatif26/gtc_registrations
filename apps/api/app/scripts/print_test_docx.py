@@ -5,7 +5,8 @@ exact page positions (floating images, independent of margins), backs mirrored f
 Pages: 1 fronts, 2 backs, 3-4 alignment test (outlines + numbers). Fake people and a fake institute (rule 11);
 the event logos come from storage (load_event_logos). QRs are real tokens signed with the local key.
 
-  uv run python -m app.scripts.print_test_docx --out ~/GTC_print_test.docx [--gutter 0]
+  uv run --with python-docx python -m app.scripts.print_test_docx --out ~/GTC_print_test.docx [--gutter 0]
+(python-docx is fetched into a throwaway environment by `--with`; it is not a project dependency.)
 
 Print at 100% / "Actual size" (never "Fit to page"), double-sided, flip on LONG edge.
 """

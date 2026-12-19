@@ -65,3 +65,27 @@ Lost phone → admin revokes; data auto-wiped after 21 Jan.
 `POST /verify/login`, `GET /public/keys`, `GET /verify/roster?since=`, `GET /verify/institutes`, `GET /verify/thumbs?since=`,
 `GET /verify/revocations?since=`, `POST /verify/entries`, `GET /verify/lookup?code=`, `POST /verify/override`,
 `GET /verify/registrations/{id}/student-card` (supervisor, online, audit-logged).
+
+## 9. Building the APK (DECISIONS R1)
+Built locally in Docker: the JDK 17 and Android SDK (the same SDK Android Studio uses) live in the `gtc-gate-builder`
+image and two named volumes (`gtc-gate-sdk`, `gtc-gate-gradle`), never on the host. No Expo account.
+```bash
+GTC_GATE_API_URL=https://<api-host> apps/scanner/build/build-apk.sh   # -> apps/scanner/dist-apk/gtc-gate-<version>.apk
+docker volume rm gtc-gate-sdk gtc-gate-gradle && docker rmi gtc-gate-builder   # remove the build environment
+```
+- `GTC_GATE_API_URL` is the server the phones use by default (staff can change it on the sign-in screen).
+  Android's plain-HTTP switch is turned on **only** when this is an `http://` address (office testing); an `https://`
+  build is HTTPS-only.
+- Release signing key: `~/gtc-gate-signing/release.jks` + `signing.env` (passwords), outside the repo, mounted
+  read-only into the container. **Back this folder up**: an APK signed with another key can't update an installed one
+  (phones would need uninstall + reinstall, which also wipes their offline data).
+- The `android/` folder is generated in the container (`expo prebuild`) and git-ignored; config lives in `app.json`,
+  `app.config.js` and `plugins/withGateBuild.js` (a local plugin, no extra packages).
+- Hardening in the build: Android backup is off (attendee data never goes to the phone owner's Google backup), and
+  unused permissions (storage, microphone, draw-over-apps) are removed (CAMERA, INTERNET, VIBRATE and network state
+  remain; secure-store also declares fingerprint use, which never prompts). ARM phones only (no emulator code): ~44 MB.
+- First build ~40 min on a slow line (Gradle + SDK downloads into the volumes); later builds ~3 min.
+- Testing against this PC: run the API on the LAN (`uv run uvicorn app.main:app --host 0.0.0.0 --port 8001`) and
+  build with `GTC_GATE_API_URL=http://<this-PC-LAN-IP>:8001`; the phone must be on the same Wi-Fi.
+- Install: copy the APK to the phone and open it (allow "install unknown apps" once). Bump `version` in `app.json` for
+  each new APK handed out.
